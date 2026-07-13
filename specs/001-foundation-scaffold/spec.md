@@ -93,9 +93,9 @@ The developer creates a new page component, imports it into `App.tsx`, and the p
 - **SC-002**: The app renders the TheraTrac wordmark with zero TypeScript compilation errors and zero browser console errors.
 - **SC-003**: `npm run build` produces a production build in the `dist/` directory with zero errors.
 - **SC-004**: All 14 folders from the constitution's folder architecture exist and are tracked by git (verified via `.gitkeep` files).
-- **SC-005**: All 13 numerical constants from the constitution are present in `src/constitution/constants.ts` with correct values.
+- **SC-005**: All 27 numerical constants from the constitution are present in `src/constitution/constants.ts` with correct values.
 - **SC-006**: All four TypeScript interfaces are present in `src/types/index.ts` with all required fields.
-- **SC-007**: All design tokens (12 colors, 7 typography sizes) are defined in `tailwind.config.ts` and accessible via Tailwind utility classes.
+- **SC-007**: All design tokens (16 colors, 8 typography sizes) are defined in `tailwind.config.ts` and accessible via Tailwind utility classes.
 - **SC-008**: `.gitignore` blocks all required patterns (node_modules, env files, dist, __pycache__, pyc files, .venv).
 
 ## Assumptions

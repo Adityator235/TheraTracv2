@@ -15,8 +15,8 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain — *None present*
 - [x] Requirements are testable and unambiguous — *All 10 FRs have clear pass/fail criteria*
-- [x] Success criteria are measurable — *All 8 SCs have specific metrics (counts, times, presence checks)*
-- [x] Success criteria are technology-agnostic — *SC-001 to SC-008 measure outcomes, not code structure (except SC-004/005/006 which verify constitution compliance — intentional for a scaffold spec)*
+- [x] Success criteria are measurable — *All 8 SCs have specific metrics (counts, times, presence checks); counts corrected: 27 constants, 16 colors, 8 typography sizes*
+- [x] Success criteria are technology-agnostic — *SC-001 to SC-008 measure outcomes, not code structure (except SC-004/005/006 which verify constitution compliance — intentional for a scaffold spec; counts corrected to 27 constants, 16 colors, 8 typography sizes)*
 - [x] All acceptance scenarios are defined — *Each user story has 2-3 Given/When/Then scenarios*
 - [x] Edge cases are identified — *node_modules deletion, missing .env, fresh clone*
 - [x] Scope is clearly bounded — *Explicitly scoped to frontend scaffold only; backend excluded*
@@ -24,12 +24,12 @@
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria — *Each FR maps to at least one SC*
+- [x] All functional requirements have clear acceptance criteria — *Each FR maps to at least one SC; counts corrected*
 - [x] User scenarios cover primary flows — *Dev server start, folder verification, page addition*
-- [x] Feature meets measurable outcomes defined in Success Criteria — *8 measurable SCs covering all FRs*
-- [x] No implementation details leak into specification — *Minimal leaks (FR-001, FR-005) are constitution-mandated tech stack references*
+- [x] Feature meets measurable outcomes defined in Success Criteria — *8 measurable SCs covering all FRs; counts corrected to 27 constants, 16 colors, 8 typography sizes*
+- [x] No implementation details leak into specification — *Minimal leaks (FR-001, FR-005) are constitution-mandated tech stack references; counts corrected*
 
 ## Notes
 
-- All items pass. No spec updates required.
+- All items pass. Spec updated: corrected constant count from 13 to 27, color count from 12 to 16, typography count from 7 to 8.
 - The spec is ready for `/speckit-clarify` or `/speckit-plan`.
