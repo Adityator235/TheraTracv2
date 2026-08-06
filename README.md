@@ -1,16 +1,43 @@
-# React + Vite
+# TheraTrac
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A stroke rehabilitation web app that helps patients track their hand and face therapy exercises at home using computer vision.
 
-Currently, two official plugins are available:
+## What It Does
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+TheraTrac uses your device camera to detect hand movements and facial expressions in real-time. It counts exercises and measures symmetry to help stroke recovery patients practice therapy exercises at home and track their progress over time.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Real-time hand tracking with 21 landmarks
+- Face symmetry detection
+- Progress history and statistics
+- Session sharing
+- Works entirely in your browser (no data leaves your device)
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React with Vite
+- Tailwind CSS
+- MediaPipe Tasks Vision
+- React Router
+- Recharts
+
+## Getting Started
+
+Clone the repo and install dependencies:
+
+npm install
+
+Start the dev server:
+
+npm run dev
+
+Open http://localhost:5173 in your browser.
+
+## Team
+
+Made by Aarav Kainth, Abhiram Pothuganti, and Aditya Munish for the 2026 Congressional App Challenge.
+
+## AI Assistance Disclosure
+
+This project was developed with assistance from AI tools including Claude Code. AI helped with code generation and debugging based on team specifications. All design decisions, architectural choices, and project direction were made by the team.
