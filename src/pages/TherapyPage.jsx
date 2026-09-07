@@ -41,7 +41,6 @@ function TherapyPage() {
   const handStateRef = useRef(null);
   const repsRef = useRef({ right: 0, left: 0 });
   const currentHandRef = useRef('right');
-  const lastVideoTimeRef = useRef(null);
   const symmetryHistoryRef = useRef([]);
   const smileHistoryRef = useRef([]);
   const maxDistRef = useRef(0);
@@ -102,13 +101,13 @@ function TherapyPage() {
   useEffect(() => {
     if (running) {
       frameRef.current = requestAnimationFrame(detectFrame);
-   /* eslint-disable react-hooks/exhaustive-deps */
-    }
+        }
     return () => {
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
+       // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, mode]);
-   /* eslint-enable react-hooks/exhaustive-deps */
+
 
   async function startCamera() {
     setCamError(null);
@@ -198,112 +197,107 @@ function TherapyPage() {
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
 
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-     // Performance: only detect and draw on new video frames
-    if (lastVideoTimeRef.current !== video.currentTime) {
-      lastVideoTimeRef.current = video.currentTime;
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
+    if (mode === 'hand' && landmarkerRef.current) {
+      const result = landmarkerRef.current.detectForVideo(video, Date.now());
+      if (result.landmarks.length > 0) {
+        const landmarks = result.landmarks[0];
+        drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
 
-      if (mode === 'hand' && landmarkerRef.current) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const result = landmarkerRef.current.detectForVideo(video, Date.now());
-        if (result.landmarks.length > 0) {
-          const landmarks = result.landmarks[0];
-          drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
-
-        // One-time calibration — collect per-user baselines
-        if (!calibratedRef.current) {
-          const wrist = landmarks[0];
-          let currentMax = 0, currentMin = Infinity;
-          for (let i = 0; i < landmarks.length; i++) {
-            const dx = landmarks[i].x - wrist.x;
-            const dy = landmarks[i].y - wrist.y;
-            const d = Math.sqrt(dx * dx + dy * dy);
-            if (d > currentMax) currentMax = d;
-            if (d < currentMin) currentMin = d;
+        // One-time calibration - collect per-user baselines
+      if (!calibratedRef.current) {
+        const wrist = landmarks[0];
+        let currentMax = 0, currentMin = Infinity;
+        for (let i = 0; i < landmarks.length; i++) {
+          const dx = landmarks[i].x - wrist.x;
+          const dy = landmarks[i].y - wrist.y;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d > currentMax) currentMax = d;
+          if (d < currentMin) currentMin = d;
           }
-          if (currentMax > maxDistRef.current) maxDistRef.current = currentMax;
-          if (currentMin < minDistRef.current) minDistRef.current = currentMin;
+        if (currentMax > maxDistRef.current) maxDistRef.current = currentMax;
+        if (currentMin < minDistRef.current) minDistRef.current = currentMin;
 
-          const handSize = maxDistRef.current;
-          const category = handSize < 0.08 ? 'close' : handSize > 0.55 ? 'far' : 'ok';
-          if (category !== lastCalibCategoryRef.current) {
-            lastCalibCategoryRef.current = category;
-            if (category === 'close') {
-              setCalibMessage('Move hand closer to camera');
+        const handSize = maxDistRef.current;
+        const category = handSize < 0.08 ? 'close' : handSize > 0.55 ? 'far' : 'ok';
+        if (category !== lastCalibCategoryRef.current) {
+          lastCalibCategoryRef.current = category;
+          if (category === 'close') {
+            setCalibMessage('Move hand closer to camera');
             } else if (category === 'far') {
-              setCalibMessage('Move hand farther from camera');
+            setCalibMessage('Move hand farther from camera');
             } else {
-              calibratedRef.current = true;
-              setCalibMessage('Calibrated! Ready to count reps');
-              setTimeout(() => setCalibMessage(null), 1500);
+            calibratedRef.current = true;
+            setCalibMessage('Calibrated! Ready to count reps');
+            setTimeout(() => setCalibMessage(null), 1500);
             }
           }
 
           // Rep counting
-          if (calibratedRef.current) {
-            // Exclude thumb (index 4) — it opposes and stays far from wrist
-            const fingertips = [8, 12, 16, 20];
-            const wrist = landmarks[0];
-            let avg = 0;
-            for (const i of fingertips) {
-              const dx = landmarks[i].x - wrist.x;
-              const dy = landmarks[i].y - wrist.y;
-              avg += Math.sqrt(dx * dx + dy * dy);
+        if (calibratedRef.current) {
+            // Exclude thumb (index 4) - it opposes and stays far from wrist
+          const fingertips = [8, 12, 16, 20];
+          const wrist = landmarks[0];
+          let avg = 0;
+          for (const i of fingertips) {
+            const dx = landmarks[i].x - wrist.x;
+            const dy = landmarks[i].y - wrist.y;
+            avg += Math.sqrt(dx * dx + dy * dy);
             }
-            avg /= fingertips.length;
+          avg /= fingertips.length;
 
             // Dynamic thresholds from calibration baselines
-            const openThreshold = maxDistRef.current * 0.7;
-            const closeThreshold = minDistRef.current * 1.3;
+          const openThreshold = maxDistRef.current * 0.7;
+          const closeThreshold = minDistRef.current * 1.3;
 
-            const prev = handStateRef.current;
-            const active = currentHandRef.current;
-            if (avg > openThreshold) {
-              if (prev === 'closed') {
-                repOpenTimeRef.current = Date.now();
-                handStateRef.current = 'open';
+          const prev = handStateRef.current;
+          const active = currentHandRef.current;
+          if (avg > openThreshold) {
+            if (prev === 'closed') {
+              repOpenTimeRef.current = Date.now();
+              handStateRef.current = 'open';
               } else if (repOpenTimeRef.current && Date.now() - repOpenTimeRef.current >= 300) {
-                repsRef.current[active] += 1;
+              repsRef.current[active] += 1;
+              if (active === 'right') {
+                setRightReps(repsRef.current.right);
+                } else {
+                setLeftReps(repsRef.current.left);
+                }
+              if (repsRef.current[active] >= 10) {
                 if (active === 'right') {
-                  setRightReps(repsRef.current.right);
-                } else {
-                  setLeftReps(repsRef.current.left);
-                }
-                if (repsRef.current[active] >= 10) {
-                  if (active === 'right') {
-                    currentHandRef.current = 'left';
-                    setCurrentHand('left');
-                    setSwitchMessage('Switching to LEFT hand...');
+                  currentHandRef.current = 'left';
+                  setCurrentHand('left');
+                  setSwitchMessage('Switching to LEFT hand...');
                     // Reset calibration for new hand
-                    calibratedRef.current = false;
-                    maxDistRef.current = 0;
-                    minDistRef.current = Infinity;
-                    lastCalibCategoryRef.current = null;
+                  calibratedRef.current = false;
+                  maxDistRef.current = 0;
+                  minDistRef.current = Infinity;
+                  lastCalibCategoryRef.current = null;
                   } else {
-                    setSwitchMessage('Great job! Both hands complete!');
+                  setSwitchMessage('Great job! Both hands complete!');
                   }
-                  setTimeout(() => setSwitchMessage(null), 3000);
-                  repOpenTimeRef.current = null;
-                  handStateRef.current = 'closed';
-                } else {
-                  repOpenTimeRef.current = null;
-                  handStateRef.current = 'open';
-                }
+              setTimeout(() => setSwitchMessage(null), 3000);
+              repOpenTimeRef.current = null;
+              handStateRef.current = 'closed';
+              } else {
+              repOpenTimeRef.current = null;
+              handStateRef.current = 'open';
               }
-            } else if (avg < closeThreshold) {
-               repOpenTimeRef.current = null;
-               handStateRef.current = 'closed';
             }
+          } else if (avg < closeThreshold) {
+            repOpenTimeRef.current = null;
+            handStateRef.current = 'closed';
           }
         }
-        } else {
-         console.warn('No hands detected');
       }
-    } else if (mode === 'face' && landmarkerRef.current) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      else {
+       console.warn('No hands detected');
+      }
+     } else if (mode === 'face' && landmarkerRef.current) {
       const result = landmarkerRef.current.detectForVideo(video, Date.now());
       if (result.landmarks.length > 0) {
         const lm = result.landmarks[0];
@@ -315,8 +309,8 @@ function TherapyPage() {
           ctx.arc(p.x * canvas.width, p.y * canvas.height, 3, 0, 2 * Math.PI);
           ctx.fill();
           ctx.stroke();
-        }
-        // Symmetry: horizontal eye open ratio comparison
+          }
+          // Symmetry: horizontal eye open ratio comparison
         const leftUpper = lm[159], leftLower = lm[145];
         const rightUpper = lm[386], rightLower = lm[374];
         if (leftUpper && leftLower && rightUpper && rightLower) {
@@ -329,7 +323,7 @@ function TherapyPage() {
           const avgSym = Math.round(symmetryHistoryRef.current.reduce((a, b) => a + b, 0) / symmetryHistoryRef.current.length);
           if (Math.abs(avgSym - symmetry) >= 1) setSymmetry(avgSym);
 
-          // Smile: vertical mouth opening
+            // Smile: vertical mouth opening
           const upperLip = lm[13], lowerLip = lm[14];
           if (upperLip && lowerLip) {
             let rawSmile = (upperLip.y - lowerLip.y) / 0.15 * 100;
@@ -338,18 +332,19 @@ function TherapyPage() {
             if (smileHistoryRef.current.length > 10) smileHistoryRef.current.shift();
             const avgSmile = Math.round(smileHistoryRef.current.reduce((a, b) => a + b, 0) / smileHistoryRef.current.length);
             if (Math.abs(avgSmile - smile) >= 1) setSmile(avgSmile);
+            }
           }
         }
-      }
-     } else {
-      console.warn('No face detected');
+        else {
+       console.warn('No face detected');
+       }
+     }
 
-      }
     if (running) {
       frameRef.current = requestAnimationFrame(detectFrame);
+       }
      }
-    }
-  }
+   }
 
   function toggleSession() {
     if (running) {
