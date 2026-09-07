@@ -1,4 +1,5 @@
 import { useState } from 'react';
+
 import {
   LineChart,
   Line,
@@ -21,6 +22,33 @@ function ProgressPage() {
    });
   const handSessions = sessions.filter((s) => s.mode === 'hand');
   const faceSessions = sessions.filter((s) => s.mode === 'face');
+  const [shareCopied, setShareCopied] = useState(false);
+
+  async function shareProgress() {
+    const lines = sessions.map((s) => {
+      const date = format_date(s.date);
+      if (s.mode === 'hand') {
+        return `${date} | hand | R:${s.rightReps} L:${s.leftReps}`;
+       }
+      return `${date} | face | Sym:${s.symmetryScore}% Smile:${s.smileScore}%`;
+     });
+    const text = 'TheraTrac Progress\n' + lines.join('\n');
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'TheraTrac Progress', text });
+        return;
+       } catch {
+        // user cancelled, fall through to clipboard
+       }
+     }
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+     } catch {
+      console.error('Failed to copy progress');
+     }
+   }
 
   function format_date(iso) {
     const d = new Date(iso);
@@ -45,7 +73,15 @@ function ProgressPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-6 pb-24 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold text-teal-700 mb-6">Progress History</h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-3xl font-bold text-teal-700">Progress History</h1>
+        <button
+         onClick={shareProgress}
+         className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors"
+        >
+          {shareCopied ? 'Copied!' : 'Share'}
+        </button>
+      </div>
 
       {/* Session list */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6">
