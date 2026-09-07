@@ -223,7 +223,7 @@ function TherapyPage() {
         if (currentMin < minDistRef.current) minDistRef.current = currentMin;
 
         const handSize = maxDistRef.current;
-        const category = handSize < 0.08 ? 'close' : handSize > 0.55 ? 'far' : 'ok';
+        const category = handSize < 0.08 ? 'close' : handSize > 0.35 ? 'far' : 'ok';
         if (category !== lastCalibCategoryRef.current) {
           lastCalibCategoryRef.current = category;
           if (category === 'close') {
