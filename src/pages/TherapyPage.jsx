@@ -198,16 +198,16 @@ function TherapyPage() {
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Performance: only detect on new video frames
+     // Performance: only detect and draw on new video frames
     if (lastVideoTimeRef.current !== video.currentTime) {
       lastVideoTimeRef.current = video.currentTime;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
 
       if (mode === 'hand' && landmarkerRef.current) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         const result = landmarkerRef.current.detectForVideo(video, Date.now());
         if (result.landmarks.length > 0) {
           const landmarks = result.landmarks[0];
@@ -303,6 +303,7 @@ function TherapyPage() {
          console.warn('No hands detected');
       }
     } else if (mode === 'face' && landmarkerRef.current) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       const result = landmarkerRef.current.detectForVideo(video, Date.now());
       if (result.landmarks.length > 0) {
         const lm = result.landmarks[0];
