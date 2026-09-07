@@ -204,14 +204,14 @@ function TherapyPage() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Performance: only detect on new video frames
-    if (lastVideoTimeRef.current === video.currentTime) return;
-    lastVideoTimeRef.current = video.currentTime;
+    if (lastVideoTimeRef.current !== video.currentTime) {
+      lastVideoTimeRef.current = video.currentTime;
 
-    if (mode === 'hand' && landmarkerRef.current) {
-      const result = landmarkerRef.current.detectForVideo(video, Date.now());
-      if (result.landmarks.length > 0) {
-        const landmarks = result.landmarks[0];
-        drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
+      if (mode === 'hand' && landmarkerRef.current) {
+        const result = landmarkerRef.current.detectForVideo(video, Date.now());
+        if (result.landmarks.length > 0) {
+          const landmarks = result.landmarks[0];
+          drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
 
         // One-time calibration — collect per-user baselines
         if (!calibratedRef.current) {
@@ -299,6 +299,8 @@ function TherapyPage() {
             }
           }
         }
+        } else {
+         console.warn('No hands detected');
       }
     } else if (mode === 'face' && landmarkerRef.current) {
       const result = landmarkerRef.current.detectForVideo(video, Date.now());
@@ -338,10 +340,13 @@ function TherapyPage() {
           }
         }
       }
-    }
+     } else {
+      console.warn('No face detected');
 
+      }
     if (running) {
       frameRef.current = requestAnimationFrame(detectFrame);
+     }
     }
   }
 
