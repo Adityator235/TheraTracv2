@@ -43,10 +43,9 @@ function TherapyPage() {
   const currentHandRef = useRef('right');
   const symmetryHistoryRef = useRef([]);
   const smileHistoryRef = useRef([]);
-  const maxDistRef = useRef(0);
   const minDistRef = useRef(Infinity);
+  const calibFrameCountRef = useRef(0);
   const repOpenTimeRef = useRef(null);
-  const lastCalibCategoryRef = useRef(null);
 
   useEffect(() => { currentHandRef.current = currentHand; }, [currentHand]);
 
@@ -208,38 +207,8 @@ function TherapyPage() {
         const landmarks = result.landmarks[0];
         drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
 
-        // One-time calibration - collect per-user baselines
-      if (!calibratedRef.current) {
-        const wrist = landmarks[0];
-        let currentMax = 0, currentMin = Infinity;
-        for (let i = 0; i < landmarks.length; i++) {
-          const dx = landmarks[i].x - wrist.x;
-          const dy = landmarks[i].y - wrist.y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d > currentMax) currentMax = d;
-          if (d < currentMin) currentMin = d;
-          }
-        if (currentMax > maxDistRef.current) maxDistRef.current = currentMax;
-        if (currentMin < minDistRef.current) minDistRef.current = currentMin;
-
-        const handSize = maxDistRef.current;
-        const category = handSize < 0.08 ? 'close' : handSize > 0.35 ? 'far' : 'ok';
-        if (category !== lastCalibCategoryRef.current) {
-          lastCalibCategoryRef.current = category;
-          if (category === 'close') {
-            setCalibMessage('Move hand closer to camera');
-            } else if (category === 'far') {
-            setCalibMessage('Move hand farther from camera');
-            } else {
-            calibratedRef.current = true;
-            setCalibMessage('Calibrated! Ready to count reps');
-            setTimeout(() => setCalibMessage(null), 1500);
-            }
-          }
-
-          // Rep counting
-        if (calibratedRef.current) {
-            // Exclude thumb (index 4) - it opposes and stays far from wrist
+        // One-time calibration - measure fist baseline
+        if (!calibratedRef.current) {
           const fingertips = [8, 12, 16, 20];
           const wrist = landmarks[0];
           let avg = 0;
@@ -250,9 +219,41 @@ function TherapyPage() {
             }
           avg /= fingertips.length;
 
-            // Dynamic thresholds from calibration baselines
-          const openThreshold = maxDistRef.current * 0.7;
-          const closeThreshold = minDistRef.current * 1.3;
+          // Track minimum avg fingertip distance (closed fist baseline)
+          if (avg < minDistRef.current) minDistRef.current = avg;
+
+          // Need steady frames before confirming calibration
+          calibFrameCountRef.current += 1;
+          if (calibFrameCountRef.current >= 7 && calibFrameCountRef.current < 10) {
+            setCalibMessage('Hold still...');
+          }
+          if (minDistRef.current > 0.01 && calibFrameCountRef.current >= 10) {
+            calibratedRef.current = true;
+            setCalibMessage('Calibrated! Ready to count reps');
+            setTimeout(() => setCalibMessage(null), 1500);
+            calibFrameCountRef.current = 0;
+          }
+          if (minDistRef.current <= 0.01) {
+            calibFrameCountRef.current = 0;
+          }
+        }
+
+        // Rep counting
+        if (calibratedRef.current) {
+        // Exclude thumb (index 4) - it opposes and stays far from wrist
+      const fingertips = [8, 12, 16, 20];
+      const wrist = landmarks[0];
+      let avg = 0;
+      for (const i of fingertips) {
+        const dx = landmarks[i].x - wrist.x;
+        const dy = landmarks[i].y - wrist.y;
+        avg += Math.sqrt(dx * dx + dy * dy);
+        }
+      avg /= fingertips.length;
+
+        // Thresholds based on fist baseline
+      const openThreshold = minDistRef.current * 1.5;
+      const closeThreshold = minDistRef.current * 0.7;
 
           const prev = handStateRef.current;
           const active = currentHandRef.current;
@@ -274,9 +275,8 @@ function TherapyPage() {
                   setSwitchMessage('Switching to LEFT hand...');
                     // Reset calibration for new hand
                   calibratedRef.current = false;
-                  maxDistRef.current = 0;
                   minDistRef.current = Infinity;
-                  lastCalibCategoryRef.current = null;
+                  calibFrameCountRef.current = 0;
                   } else {
                   setSwitchMessage('Great job! Both hands complete!');
                   }
@@ -293,8 +293,7 @@ function TherapyPage() {
             handStateRef.current = 'closed';
           }
         }
-      }
-      else {
+      } else {
        console.warn('No hands detected');
       }
      } else if (mode === 'face' && landmarkerRef.current) {
@@ -344,7 +343,6 @@ function TherapyPage() {
       frameRef.current = requestAnimationFrame(detectFrame);
        }
      }
-   }
 
   function toggleSession() {
     if (running) {
@@ -360,6 +358,8 @@ function TherapyPage() {
       handStateRef.current = null;
       repsRef.current = { right: 0, left: 0 };
       calibratedRef.current = false;
+      calibFrameCountRef.current = 0;
+      minDistRef.current = Infinity;
       setCalibMessage(null);
       startCamera();
     }
@@ -381,6 +381,8 @@ function TherapyPage() {
     handStateRef.current = null;
     repsRef.current = { right: 0, left: 0 };
     calibratedRef.current = false;
+    calibFrameCountRef.current = 0;
+    minDistRef.current = Infinity;
     setCalibMessage(null);
     setSwitchMessage(null);
   }
@@ -447,10 +449,10 @@ function TherapyPage() {
             ) : (
               <>
                 <p className="text-blue-300 text-center text-base">
-                  Keep hand 2 feet away from camera
+                  Keep hand in frame and do 10 reps, then switch hands
                 </p>
                 <p className="text-blue-300 text-center text-base">
-                  Do 10 reps then switch hands. Start RIGHT hand
+                  Start RIGHT hand — make a fist to begin
                 </p>
               </>
             )}
@@ -500,7 +502,7 @@ function TherapyPage() {
           {running && mode === 'hand' && !calibratedRef.current && (
             <div className="absolute inset-0 flex items-center justify-center z-10">
               <div className="bg-black/70 text-white text-2xl font-semibold px-6 py-4 rounded-lg text-center">
-                {calibMessage || 'Show your hand to the camera'}
+                {calibMessage || 'Make a closed fist'}
               </div>
             </div>
           )}
