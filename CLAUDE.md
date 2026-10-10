@@ -1,12 +1,15 @@
 # TheraTrac Project Instructions
 
 ## What This Is
+
 Stroke rehabilitation web app with 3 pages:
+
 1. Welcome screen with logo and description
 2. Therapy session page with hand and face tracking using MediaPipe
 3. Progress history page with sharing feature
 
 ## Tech Stack
+
 - React with Vite (JavaScript, not TypeScript)
 - Tailwind CSS for styling
 - MediaPipe Tasks Vision for computer vision
@@ -14,8 +17,10 @@ Stroke rehabilitation web app with 3 pages:
 - Recharts for progress charts
 
 ## Code Style
+
 Write code like a competent high school student who has learned
 React through tutorials. Guidelines:
+
 - Simple variable names (session not userSessionData)
 - Casual short comments where helpful, skip on obvious code
 - No JSDoc unless truly complex functions
@@ -28,6 +33,7 @@ React through tutorials. Guidelines:
 - Do NOT duplicate large code blocks
 
 ## Absolute Rules
+
 - All commits authored by Adityator235 <adityator@outlook.com>
 - Never add Co-Authored-By lines
 - Never use models other than local Ollama
@@ -39,6 +45,7 @@ React through tutorials. Guidelines:
 - No extensive test infrastructure
 
 ## What NOT To Do
+
 - Do not write extensive JSDoc on every function
 - Do not create enterprise abstractions
 - Do not add TypeScript

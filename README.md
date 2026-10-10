@@ -1,15 +1,14 @@
 # TheraTrac
 
-A stroke rehabilitation web app that helps patients track their hand and face therapy exercises at home using computer vision.
+A stroke rehabilitation web app that helps patients track their hand therapy exercises at home using computer vision.
 
 ## What It Does
 
-TheraTrac uses your device camera to detect hand movements and facial expressions in real-time. It counts exercises and measures symmetry to help stroke recovery patients practice therapy exercises at home and track their progress over time.
+TheraTrac uses your device camera to detect hand movements in real-time. It counts exercises and helps stroke recovery patients practice therapy exercises at home and track their progress over time.
 
 ## Features
 
 - Real-time hand tracking with 21 landmarks
-- Face symmetry detection
 - Progress history and statistics
 - Session sharing
 - Works entirely in your browser (no data leaves your device)

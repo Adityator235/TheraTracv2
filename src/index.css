@@ -1,3 +1,24 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@keyframes border-pulse {
+  0%, 100% {
+    border-color: #14b8a6;
+    box-shadow: 0 0 16px #14b8a6, 0 0 32px #14b8a6;
+  }
+  50% {
+    border-color: #0891b2;
+    box-shadow: 0 0 2px #0891b2;
+  }
+}
+@layer utilities {
+  .animate-border-pulse {
+    animation: border-pulse 2s ease-in-out infinite;
+  }
+}
+
+/* scrollbar styles */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: #334155; }
+::-webkit-scrollbar-thumb { background: #14b8a6; border-radius: 6px; }

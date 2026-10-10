@@ -2,35 +2,47 @@ import { useState, useRef, useEffect } from 'react';
 
 const HAND_MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-const FACE_MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const WASM_URL =
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm';
 
 const HAND_SKELETON = [
-  [0, 1], [1, 2], [2, 3], [3, 4],
-  [0, 5], [5, 6], [6, 7], [7, 8],
-  [0, 9], [9, 10], [10, 11], [11, 12],
-  [0, 13], [13, 14], [14, 15], [15, 16],
-  [0, 17], [17, 18], [18, 19], [19, 20],
-  [5, 9], [9, 13], [13, 17],
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 4],
+  [0, 5],
+  [5, 6],
+  [6, 7],
+  [7, 8],
+  [0, 9],
+  [9, 10],
+  [10, 11],
+  [11, 12],
+  [0, 13],
+  [13, 14],
+  [14, 15],
+  [15, 16],
+  [0, 17],
+  [17, 18],
+  [18, 19],
+  [19, 20],
+  [5, 9],
+  [9, 13],
+  [13, 17],
 ];
 
 function TherapyPage() {
-  const [mode, setMode] = useState('hand');
   const [running, setRunning] = useState(false);
   const [rightReps, setRightReps] = useState(0);
   const [leftReps, setLeftReps] = useState(0);
   const [currentHand, setCurrentHand] = useState('right');
-  const [symmetry, setSymmetry] = useState(100);
-  const [smile, setSmile] = useState(0);
   const [calibMessage, setCalibMessage] = useState(null);
   const [switchMessage, setSwitchMessage] = useState(null);
   const [camError, setCamError] = useState(null);
   const [modelError, setModelError] = useState(null);
   const [modelLoading, setModelLoading] = useState(true);
   const [gpuFallback, setGpuFallback] = useState(false);
-  const [modeSwitchWarning, setModeSwitchWarning] = useState(false);
+  const [farWarning, setFarWarning] = useState(null);
   const [completionSaveConfirm, setCompletionSaveConfirm] = useState(false);
 
   const calibratedRef = useRef(false);
@@ -41,39 +53,50 @@ function TherapyPage() {
   const handStateRef = useRef(null);
   const repsRef = useRef({ right: 0, left: 0 });
   const currentHandRef = useRef('right');
-  const symmetryHistoryRef = useRef([]);
-  const smileHistoryRef = useRef([]);
-  const minDistRef = useRef(Infinity);
-  const calibFrameCountRef = useRef(0);
   const repOpenTimeRef = useRef(null);
+  const calibMinRef = useRef(Infinity);
+  const calibMaxRef = useRef(0);
+  const calibHistoryRef = useRef([]);
+  const restartTimerRef = useRef(null);
+  const calibStartTimeRef = useRef(null);
+  const calibDistRef = useRef(null);
+  const farTimerRef = useRef(null);
+  const lastWarnRef = useRef(0);
 
-  useEffect(() => { currentHandRef.current = currentHand; }, [currentHand]);
+  // scrollbar color changes to match the border
+  useEffect(() => {
+    const style = document.createElement('style');
+    document.head.appendChild(style);
+    let on = true;
+    const id = setInterval(() => {
+      on = !on;
+      style.innerHTML = `::-webkit-scrollbar-thumb {
+        background: ${on ? '#14b8a6' : '#0891b2'};
+      }`;
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
 
-  // Load models on mount and when mode changes
+  // Load hand model on mount
   useEffect(() => {
     let cancelled = false;
-     // eslint-disable-next-line react-hooks/set-state-in-effect
     setModelLoading(true);
     async function loadModels() {
       try {
-        const { HandLandmarker, FaceLandmarker, FilesetResolver } = await import(
+        const { HandLandmarker, FilesetResolver } = await import(
           '@mediapipe/tasks-vision'
         );
         if (cancelled) return;
         const fileset = await FilesetResolver.forVisionTasks(WASM_URL);
-        if (mode === 'hand') {
-          landmarkerRef.current = await HandLandmarker.createFromOptions(fileset, {
+        landmarkerRef.current = await HandLandmarker.createFromOptions(
+          fileset,
+          {
             baseOptions: { modelAssetPath: HAND_MODEL_URL, delegate: 'GPU' },
-            runningMode: 'VIDEO', numHands: 1,
-          });
-          setGpuFallback(landmarkerRef.current._delegate !== 'GPU');
-        } else {
-          landmarkerRef.current = await FaceLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate: 'GPU' },
-            runningMode: 'VIDEO', numFaces: 1,
-          });
-          setGpuFallback(landmarkerRef.current._delegate !== 'GPU');
-        }
+            runningMode: 'VIDEO',
+            numHands: 1,
+          },
+        );
+        setGpuFallback(landmarkerRef.current._delegate !== 'GPU');
       } catch (err) {
         console.error('Failed to load model:', err);
         if (!cancelled) {
@@ -88,7 +111,7 @@ function TherapyPage() {
       cancelled = true;
       landmarkerRef.current?.close();
     };
-  }, [mode]);
+  }, []);
 
   // Stop camera on unmount
   useEffect(() => {
@@ -96,22 +119,21 @@ function TherapyPage() {
       if (running) stopCamera();
     };
   }, [running]);
-   
+
   useEffect(() => {
     if (running) {
       frameRef.current = requestAnimationFrame(detectFrame);
-        }
+    }
     return () => {
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
-       // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, mode]);
-
+  }, [running]);
 
   async function startCamera() {
     setCamError(null);
     calibratedRef.current = false;
-    setCalibMessage(null);
+    calibStartTimeRef.current = null;
+    setCalibMessage('Show your hand');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: 'user' },
@@ -125,13 +147,17 @@ function TherapyPage() {
       setRunning(true);
     } catch (err) {
       if (err.name === 'NotAllowedError') {
-        setCamError('Camera access was denied. Please allow camera permissions in your browser and try again.');
+        setCamError(
+          'Camera access was denied. Please allow camera permissions in your browser and try again.',
+        );
       } else if (err.name === 'NotFoundError') {
         setCamError('No camera found on this device.');
       } else if (err.name === 'AbortError') {
         setCamError('Camera access was cancelled. Please try again.');
       } else {
-        setCamError('Could not access camera. Please allow permissions and try again.');
+        setCamError(
+          'Could not access camera. Please allow permissions and try again.',
+        );
       }
     }
   }
@@ -140,6 +166,10 @@ function TherapyPage() {
     if (frameRef.current) {
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
+    }
+    if (restartTimerRef.current) {
+      clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
     }
     const stream = videoRef.current?.srcObject;
     if (stream) {
@@ -150,16 +180,13 @@ function TherapyPage() {
   }
 
   function saveSession() {
-    const session = { date: new Date().toISOString(), mode };
-    if (mode === 'hand') {
-      session.rightReps = repsRef.current.right;
-      session.leftReps = repsRef.current.left;
-    } else {
-      session.symmetryScore = symmetry;
-      session.smileScore = smile;
-    }
+    const session = { date: new Date().toISOString(), mode: 'hand' };
+    session.rightReps = repsRef.current.right;
+    session.leftReps = repsRef.current.left;
     try {
-      const existing = JSON.parse(localStorage.getItem('theratrac_sessions') || '[]');
+      const existing = JSON.parse(
+        localStorage.getItem('theratrac_sessions') || '[]',
+      );
       existing.push(session);
       localStorage.setItem('theratrac_sessions', JSON.stringify(existing));
     } catch (e) {
@@ -173,7 +200,8 @@ function TherapyPage() {
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
     for (const [a, b] of HAND_SKELETON) {
-      const p1 = landmarks[a], p2 = landmarks[b];
+      const p1 = landmarks[a],
+        p2 = landmarks[b];
       ctx.beginPath();
       ctx.moveTo(p1.x * w, p1.y * h);
       ctx.lineTo(p2.x * w, p2.y * h);
@@ -183,7 +211,8 @@ function TherapyPage() {
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     for (const lm of landmarks) {
-      const x = lm.x * w, y = lm.y * h;
+      const x = lm.x * w,
+        y = lm.y * h;
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, 2 * Math.PI);
       ctx.fill();
@@ -201,274 +230,216 @@ function TherapyPage() {
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (mode === 'hand' && landmarkerRef.current) {
+    if (landmarkerRef.current) {
       const result = landmarkerRef.current.detectForVideo(video, Date.now());
       if (result.landmarks.length > 0) {
         const landmarks = result.landmarks[0];
         drawHandSkeleton(ctx, landmarks, canvas.width, canvas.height);
 
-        // One-time calibration - measure fist baseline
+        // Calculate avg fingertip distance (wrist to fingertips)
+        const fingertips = [8, 12, 16, 20];
+        const wrist = landmarks[0];
+        let avg = 0;
+        for (const i of fingertips) {
+          const dx = landmarks[i].x - wrist.x;
+          const dy = landmarks[i].y - wrist.y;
+          avg += Math.sqrt(dx * dx + dy * dy);
+        }
+        avg /= fingertips.length;
+
+        // Calibration: collect range of motion after hand is detected
         if (!calibratedRef.current) {
-          const fingertips = [8, 12, 16, 20];
-          const wrist = landmarks[0];
-          let avg = 0;
-          for (const i of fingertips) {
-            const dx = landmarks[i].x - wrist.x;
-            const dy = landmarks[i].y - wrist.y;
-            avg += Math.sqrt(dx * dx + dy * dy);
-            }
-          avg /= fingertips.length;
-
-          // Track minimum avg fingertip distance (closed fist baseline)
-          if (avg < minDistRef.current) minDistRef.current = avg;
-
-          // Need steady frames before confirming calibration
-          calibFrameCountRef.current += 1;
-          if (calibFrameCountRef.current >= 7 && calibFrameCountRef.current < 10) {
-            setCalibMessage('Hold still...');
+          if (!calibStartTimeRef.current) {
+            calibStartTimeRef.current = Date.now();
+            setCalibMessage('Show your hand');
           }
-          if (minDistRef.current > 0.01 && calibFrameCountRef.current >= 10) {
+          calibHistoryRef.current.push(avg);
+          if (avg < calibMinRef.current) calibMinRef.current = avg;
+          if (avg > calibMaxRef.current) calibMaxRef.current = avg;
+          const elapsed = Date.now() - calibStartTimeRef.current;
+          if (avg < 0.03) {
+            if (Date.now() - farTimerRef.current > 1000) {
+              setCalibMessage('Move hand closer to camera');
+            }
+          } else {
+            farTimerRef.current = 0;
+            if (elapsed < 500) {
+              setCalibMessage('Show your hand');
+            } else if (elapsed < 4500) {
+              setCalibMessage('Move hand open and closed');
+            } else if (elapsed < 5000) {
+              setCalibMessage('Almost ready...');
+            }
+          }
+          if (elapsed >= 5000) {
+            const actualRange = calibMaxRef.current - calibMinRef.current;
+            const range = Math.max(actualRange, 0.02);
+            // Reject if hand was too far (range too small)
+            if (actualRange < 0.02) {
+              setCalibMessage('Move hand closer to camera');
+              calibStartTimeRef.current = Date.now();
+              calibMinRef.current = Infinity;
+              calibMaxRef.current = 0;
+              calibHistoryRef.current = [];
+              farTimerRef.current = 0;
+              return;
+            }
+            const midPoint = (calibMinRef.current + calibMaxRef.current) / 2;
+            calibMinRef.current = midPoint - range / 2;
+            calibMaxRef.current = midPoint + range / 2;
             calibratedRef.current = true;
-            setCalibMessage('Calibrated! Ready to count reps');
+            calibDistRef.current = calibMinRef.current;
+            setCalibMessage('Ready!');
             setTimeout(() => setCalibMessage(null), 1500);
-            calibFrameCountRef.current = 0;
-          }
-          if (minDistRef.current <= 0.01) {
-            calibFrameCountRef.current = 0;
-          }
-        }
-
-        // Rep counting
-        if (calibratedRef.current) {
-        // Exclude thumb (index 4) - it opposes and stays far from wrist
-      const fingertips = [8, 12, 16, 20];
-      const wrist = landmarks[0];
-      let avg = 0;
-      for (const i of fingertips) {
-        const dx = landmarks[i].x - wrist.x;
-        const dy = landmarks[i].y - wrist.y;
-        avg += Math.sqrt(dx * dx + dy * dy);
-        }
-      avg /= fingertips.length;
-
-        // Thresholds based on fist baseline
-      const openThreshold = minDistRef.current * 1.5;
-      const closeThreshold = minDistRef.current * 0.7;
-
-          const prev = handStateRef.current;
-          const active = currentHandRef.current;
-          if (avg > openThreshold) {
-            if (prev === 'closed') {
-              repOpenTimeRef.current = Date.now();
-              handStateRef.current = 'open';
-              } else if (repOpenTimeRef.current && Date.now() - repOpenTimeRef.current >= 300) {
-              repsRef.current[active] += 1;
-              if (active === 'right') {
-                setRightReps(repsRef.current.right);
-                } else {
-                setLeftReps(repsRef.current.left);
-                }
-              if (repsRef.current[active] >= 10) {
-                if (active === 'right') {
-                  currentHandRef.current = 'left';
-                  setCurrentHand('left');
-                  setSwitchMessage('Switching to LEFT hand...');
-                    // Reset calibration for new hand
-                  calibratedRef.current = false;
-                  minDistRef.current = Infinity;
-                  calibFrameCountRef.current = 0;
-                  } else {
-                  setSwitchMessage('Great job! Both hands complete!');
-                  }
-              setTimeout(() => setSwitchMessage(null), 3000);
-              repOpenTimeRef.current = null;
-              handStateRef.current = 'closed';
-              } else {
-              repOpenTimeRef.current = null;
-              handStateRef.current = 'open';
-              }
-            }
-          } else if (avg < closeThreshold) {
-            repOpenTimeRef.current = null;
+            calibStartTimeRef.current = null;
+            calibHistoryRef.current = [];
             handStateRef.current = 'closed';
           }
         }
-      } else {
-       console.warn('No hands detected');
-      }
-     } else if (mode === 'face' && landmarkerRef.current) {
-      const result = landmarkerRef.current.detectForVideo(video, Date.now());
-      if (result.landmarks.length > 0) {
-        const lm = result.landmarks[0];
-        ctx.fillStyle = '#22c55e';
-        ctx.strokeStyle = '#000';
-        ctx.lineWidth = 1;
-        for (const p of lm) {
-          ctx.beginPath();
-          ctx.arc(p.x * canvas.width, p.y * canvas.height, 3, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.stroke();
-          }
-          // Symmetry: horizontal eye open ratio comparison
-        const leftUpper = lm[159], leftLower = lm[145];
-        const rightUpper = lm[386], rightLower = lm[374];
-        if (leftUpper && leftLower && rightUpper && rightLower) {
-          const leftEyeOpen = (leftUpper.y - leftLower.y) * 100;
-          const rightEyeOpen = (rightUpper.y - rightLower.y) * 100;
-          let rawSym = 100 - Math.abs(leftEyeOpen - rightEyeOpen) * 5;
-          rawSym = Math.max(0, Math.min(100, Math.round(rawSym)));
-          symmetryHistoryRef.current.push(rawSym);
-          if (symmetryHistoryRef.current.length > 10) symmetryHistoryRef.current.shift();
-          const avgSym = Math.round(symmetryHistoryRef.current.reduce((a, b) => a + b, 0) / symmetryHistoryRef.current.length);
-          if (Math.abs(avgSym - symmetry) >= 1) setSymmetry(avgSym);
 
-            // Smile: vertical mouth opening
-          const upperLip = lm[13], lowerLip = lm[14];
-          if (upperLip && lowerLip) {
-            let rawSmile = (upperLip.y - lowerLip.y) / 0.15 * 100;
-            rawSmile = Math.max(0, Math.min(100, Math.round(rawSmile)));
-            smileHistoryRef.current.push(rawSmile);
-            if (smileHistoryRef.current.length > 10) smileHistoryRef.current.shift();
-            const avgSmile = Math.round(smileHistoryRef.current.reduce((a, b) => a + b, 0) / smileHistoryRef.current.length);
-            if (Math.abs(avgSmile - smile) >= 1) setSmile(avgSmile);
+        // Rep counting using adaptive range from calibration
+        if (calibratedRef.current) {
+          const range = calibMaxRef.current - calibMinRef.current;
+          const openThreshold = calibMinRef.current + range * 0.7;
+          const closeThreshold = calibMinRef.current + range * 0.3;
+          const active = currentHandRef.current;
+          const prev = handStateRef.current;
+
+          if (avg > openThreshold && prev === 'closed') {
+            handStateRef.current = 'open';
+            repOpenTimeRef.current = Date.now();
+          } else if (
+            avg < closeThreshold &&
+            prev === 'open' &&
+            repOpenTimeRef.current
+          ) {
+            handStateRef.current = 'closed';
+            repsRef.current[active] += 1;
+            if (active === 'right') {
+              setRightReps(repsRef.current.right);
+            } else {
+              setLeftReps(repsRef.current.left);
             }
+            if (repsRef.current[active] >= 10) {
+              if (active === 'right') {
+                currentHandRef.current = 'left';
+                setCurrentHand('left');
+                setSwitchMessage('Switching to LEFT hand...');
+                calibratedRef.current = false;
+                handStateRef.current = 'closed';
+                calibMinRef.current = Infinity;
+                calibMaxRef.current = 0;
+                calibStartTimeRef.current = null;
+                calibHistoryRef.current = [];
+                farTimerRef.current = 0;
+              } else {
+                setSwitchMessage('Great job! Both hands complete!');
+              }
+              setTimeout(() => setSwitchMessage(null), 3000);
+            }
+            repOpenTimeRef.current = null;
+          }
+
+          if (calibDistRef.current && avg < calibDistRef.current * 0.5) {
+            if (Date.now() - farTimerRef.current > 1000) {
+              setFarWarning('Hand too far away, move closer');
+            }
+          } else {
+            farTimerRef.current = 0;
+            setFarWarning(null);
           }
         }
-        else {
-       console.warn('No face detected');
-       }
-     }
+      } else {
+        // Throttle warning to once per second
+        if (Date.now() - lastWarnRef.current > 1000) {
+          console.warn('No hand detected');
+          lastWarnRef.current = Date.now();
+        }
+      }
+    }
 
     if (running) {
       frameRef.current = requestAnimationFrame(detectFrame);
-       }
-     }
-
-  function toggleSession() {
-    if (running) {
-      saveSession();
-      stopCamera();
-    } else {
-      setSwitchMessage(null);
-      setRightReps(0);
-      setLeftReps(0);
-      setSymmetry(100);
-      setSmile(0);
-      setCurrentHand('right');
-      handStateRef.current = null;
-      repsRef.current = { right: 0, left: 0 };
-      calibratedRef.current = false;
-      calibFrameCountRef.current = 0;
-      minDistRef.current = Infinity;
-      setCalibMessage(null);
-      startCamera();
     }
   }
 
-  function switchMode(next) {
-    if (next === mode) return;
-    if (running) {
-      setModeSwitchWarning(true);
-      return;
-    }
-    setModeSwitchWarning(false);
-    setMode(next);
+  function stopSession() {
+    saveSession();
+    stopCamera();
     setRightReps(0);
     setLeftReps(0);
-    setSymmetry(100);
-    setSmile(0);
+  }
+
+  function resetAndStart() {
+    setSwitchMessage(null);
+    setRightReps(0);
+    setLeftReps(0);
     setCurrentHand('right');
+    currentHandRef.current = 'right';
     handStateRef.current = null;
     repsRef.current = { right: 0, left: 0 };
     calibratedRef.current = false;
-    calibFrameCountRef.current = 0;
-    minDistRef.current = Infinity;
+    calibMinRef.current = Infinity;
+    calibMaxRef.current = 0;
+    calibStartTimeRef.current = null;
+    calibHistoryRef.current = [];
+    calibDistRef.current = null;
+    farTimerRef.current = 0;
     setCalibMessage(null);
-    setSwitchMessage(null);
+    startCamera();
+  }
+
+  function toggleSession() {
+    if (running) {
+      stopSession();
+    } else {
+      resetAndStart();
+    }
   }
 
   return (
-    <div className="h-screen bg-black flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-black flex flex-col">
       {/* Top bar */}
-      <div className="bg-slate-800 text-white flex-shrink-0">
+      <div className="bg-slate-800 text-white flex-shrink-0 pb-10">
         <div className="flex items-center justify-between px-4 py-3">
           <h1 className="text-2xl font-bold">Therapy Session</h1>
-          <div className="flex gap-3">
-            <button
-              onClick={() => switchMode('hand')}
-              className={`px-5 py-2 rounded-lg font-medium text-lg ${
-                mode === 'hand'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-600 text-slate-200 hover:bg-slate-500'
-              }`}
-            >
-              Hand
-            </button>
-            <button
-              onClick={() => switchMode('face')}
-              className={`px-5 py-2 rounded-lg font-medium text-lg ${
-                mode === 'face'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-600 text-slate-200 hover:bg-slate-500'
-              }`}
-            >
-              Face
-            </button>
-          </div>
         </div>
-        {modeSwitchWarning && (
-          <div className="bg-yellow-500/90 text-white text-center px-4 py-3 mx-4 mb-3 rounded-lg">
-            <p className="text-base font-medium">Switching modes will stop the current session. Continue?</p>
-            <div className="flex gap-3 justify-center mt-2">
-              <button
-                onClick={() => { setModeSwitchWarning(false); switchMode(mode === 'hand' ? 'face' : 'hand'); }}
-                className="bg-white text-slate-800 px-4 py-1 rounded-md font-semibold text-sm hover:bg-slate-100"
-              >
-                Continue
-              </button>
-              <button
-                onClick={() => setModeSwitchWarning(false)}
-                className="bg-slate-700 text-white px-4 py-1 rounded-md font-semibold text-sm hover:bg-slate-600"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-        {mode === 'hand' && (
-          <div className={
+        <div
+          className={
             !running
-              ? 'border-4 border-cyan-400 rounded-lg mx-4 mb-3 px-4 py-2'
+              ? 'border-[6px] animate-border-pulse rounded-lg mx-4 mb-3 px-4 py-2'
               : 'border-4 border-transparent rounded-lg mx-4 mb-3 px-4 py-2'
-          }>
-            {running ? (
-              <div className="flex items-center justify-center gap-2">
-                <span className="w-2.5 h-2.5 bg-green-400 rounded-full"></span>
-                <p className="text-green-300 text-center text-base">Tracking Active</p>
-              </div>
-            ) : (
-              <>
-                <p className="text-blue-300 text-center text-base">
-                  Keep hand in frame and do 10 reps, then switch hands
-                </p>
-                <p className="text-blue-300 text-center text-base">
-                  Start RIGHT hand — make a fist to begin
-                </p>
-              </>
-            )}
-          </div>
-        )}
+          }
+        >
+          {running ? (
+            <div className="flex items-center justify-center gap-2">
+              <span className="w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse"></span>
+              <p className="text-green-400 text-center text-base font-bold">
+                Tracking Active
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="text-blue-300 text-center text-base">
+                Keep hand in frame and do 10 reps, then switch hands
+              </p>
+              <p className="text-blue-300 text-center text-base">
+                Start RIGHT hand. Show your hand to the camera
+              </p>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Camera area */}
-      <div className="flex-1 flex items-center justify-center min-h-0">
+      {/* Camera area - fills available space */}
+      <div className="flex-1 flex items-center justify-center overflow-y-auto">
         <div
           className="relative"
           style={{ width: '100%', maxWidth: 640, aspectRatio: '4/3' }}
         >
           {modelLoading && !running && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 z-10">
-              <div className="w-8 h-8 border-4 border-slate-500 border-t-slate-300 rounded-full animate-spin mb-3"></div>
+              <div className="w-6 h-6 border-2 border-slate-500 border-t-slate-300 rounded-full animate-spin mb-3"></div>
               <p className="text-lg">Loading AI model...</p>
             </div>
           )}
@@ -490,19 +461,34 @@ function TherapyPage() {
           />
 
           {/* Tracking indicator */}
-          {running && mode === 'hand' && (
+          {running && (
             <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
-              <div className="bg-black/60 text-white text-lg font-semibold px-4 py-2 rounded-lg">
-                Currently tracking: {currentHand === 'right' ? 'RIGHT' : 'LEFT'} hand
+              <div className="bg-black/60 text-white text-lg font-semibold px-4 py-2">
+                Currently tracking: {currentHand === 'right' ? 'RIGHT' : 'LEFT'}{' '}
+                hand
               </div>
             </div>
           )}
 
           {/* Calibration message */}
-          {running && mode === 'hand' && !calibratedRef.current && (
+          {running && !calibratedRef.current && !farWarning && (
             <div className="absolute inset-0 flex items-center justify-center z-10">
-              <div className="bg-black/70 text-white text-2xl font-semibold px-6 py-4 rounded-lg text-center">
-                {calibMessage || 'Make a closed fist'}
+              <div className="bg-black/70 text-white text-2xl font-semibold px-6 py-4 text-center">
+                <div>
+                  {calibMessage || 'Move hand open and closed'}
+                  <div className="text-lg mt-2 text-gray-300">
+                    Keep hand close to camera
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Distance warning */}
+          {farWarning && (
+            <div className="absolute inset-0 flex items-center justify-center z-20">
+              <div className="bg-red-500/80 text-white text-2xl font-bold px-6 py-4 text-center animate-pulse">
+                {farWarning}
               </div>
             </div>
           )}
@@ -510,88 +496,85 @@ function TherapyPage() {
           {/* Switch / completion message */}
           {switchMessage && (
             <div className="absolute inset-0 flex items-center justify-center z-10">
-              <div className="bg-black/70 text-white text-2xl font-bold px-6 py-4 rounded-lg text-center">
+              <div className="bg-black/70 text-white text-2xl font-bold px-6 py-4 text-center">
                 {switchMessage}
               </div>
             </div>
           )}
 
           {/* Both hands complete */}
-          {running && mode === 'hand' && rightReps >= 10 && leftReps >= 10 && !switchMessage && !completionSaveConfirm && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
-              <div className="bg-teal-500/90 text-white text-2xl font-bold px-6 py-4 rounded-lg text-center mb-4">
-                Great job! Both hands complete!
+          {running &&
+            rightReps >= 10 &&
+            leftReps >= 10 &&
+            !switchMessage &&
+            !completionSaveConfirm && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
+                <div className="bg-teal-500/90 text-white text-2xl font-bold px-6 py-4 text-center mb-4">
+                  Great job! Both hands complete!
+                </div>
+                <button
+                  onClick={() => {
+                    setCompletionSaveConfirm(true);
+                    restartTimerRef.current = setTimeout(() => {
+                      restartTimerRef.current = null;
+                      setCompletionSaveConfirm(false);
+                      stopSession();
+                      resetAndStart();
+                    }, 2000);
+                  }}
+                  className="bg-white text-teal-700 font-bold text-lg px-6 py-2 rounded-lg"
+                >
+                  {completionSaveConfirm ? 'Session saved!' : 'Save & Restart'}
+                </button>
               </div>
-              <button
-                onClick={() => {
-                  saveSession();
-                  setCompletionSaveConfirm(true);
-                  setTimeout(() => {
-                    setCompletionSaveConfirm(false);
-                    toggleSession();
-                  }, 2000);
-                }}
-                className="bg-white text-teal-700 font-bold text-lg px-6 py-2 rounded-lg hover:bg-teal-50"
-              >
-                {completionSaveConfirm ? 'Session saved!' : 'Save & Restart'}
-              </button>
-            </div>
-          )}
+            )}
         </div>
-      </div>
 
-      {/* Bottom controls bar */}
-      <div className="bg-slate-800 text-white flex-shrink-0 z-20">
-        <div className="flex items-center justify-between px-4 py-4">
-          <div className="flex-1">
-            {mode === 'hand' ? (
+        {/* Bottom controls overlay */}
+        <div className="absolute bottom-0 left-0 right-0 bg-slate-800 text-white z-10">
+          <div className="flex items-center justify-between px-4 py-4">
+            <div className="flex-1">
               <p>
                 Right:{' '}
-                <span className={
-                  `font-bold ${currentHand === 'right' ? 'text-teal-400' : 'text-slate-400'} text-2xl`
-                }>
+                <span
+                  className={`font-bold ${currentHand === 'right' ? 'text-teal-400' : 'text-slate-400'} text-2xl`}
+                >
                   {rightReps}
                 </span>
                 {' | '}
                 Left:{' '}
-                <span className={
-                  `font-bold ${currentHand === 'left' ? 'text-teal-400' : 'text-slate-400'} text-2xl`
-                }>
+                <span
+                  className={`font-bold ${currentHand === 'left' ? 'text-teal-400' : 'text-slate-400'} text-2xl`}
+                >
                   {leftReps}
                 </span>
               </p>
-            ) : (
-              <p>
-                Symmetry:{' '}
-                <span className="font-bold text-teal-400 text-2xl">{symmetry}%</span>
-                {' | '}
-                Smile:{' '}
-                <span className="font-bold text-teal-400 text-2xl">{smile}%</span>
-              </p>
-            )}
-          </div>
-          <button
-            onClick={toggleSession}
-            className={
-              `rounded-xl px-6 min-h-[48px] font-semibold text-xl text-white ${
+            </div>
+            <button
+              onClick={() => toggleSession()}
+              className={`rounded px-6 min-h-[48px] font-semibold text-xl text-white ${
                 running ? 'bg-red-500' : 'bg-blue-600'
-              }`
-            }
-          >
-            {running ? 'Stop Session' : 'Start Session'}
-          </button>
+              }`}
+            >
+              {running ? 'Stop Session' : 'Start Session'}
+            </button>
+          </div>
+          {modelError && (
+            <>
+              {gpuFallback && (
+                <p className="text-amber-300 text-center text-sm pb-1">
+                  Running on CPU. Performance may be reduced
+                </p>
+              )}
+              <p className="text-red-400 text-center text-base pb-2">
+                {modelError}
+              </p>
+            </>
+          )}
+          {camError && (
+            <p className="text-red-400 text-center text-base pb-2">{camError}</p>
+          )}
         </div>
-        {modelError && (
-          <>
-            {gpuFallback && (
-              <p className="text-amber-300 text-center text-sm pb-1">Running on CPU — performance may be reduced</p>
-            )}
-            <p className="text-red-400 text-center text-base pb-2">{modelError}</p>
-          </>
-        )}
-        {camError && (
-          <p className="text-red-400 text-center text-base pb-2">{camError}</p>
-        )}
       </div>
     </div>
   );
