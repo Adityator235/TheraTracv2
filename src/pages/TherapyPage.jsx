@@ -432,10 +432,9 @@ function TherapyPage() {
       </div>
 
       {/* Camera area - fills remaining space */}
-      <div className="flex-1 flex items-center justify-center overflow-y-auto min-h-0">
+      <div className="flex-1 flex flex-col min-h-0">
         <div
-          className="relative"
-          style={{ width: '100%', maxWidth: 640, aspectRatio: '4/3' }}
+          className="relative w-full flex-1 min-h-0 max-w-[640px] mx-auto"
         >
           {modelLoading && !running && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 z-10">
@@ -450,8 +449,8 @@ function TherapyPage() {
           )}
           <video
             ref={videoRef}
-            className={`w-full h-full ${running ? '' : 'hidden'}`}
-            style={{ transform: 'scaleX(-1)', filter: 'brightness(0.85)' }}
+            className={`absolute inset-0 w-full h-full ${running ? '' : 'hidden'}`}
+            style={{ transform: 'scaleX(-1)', filter: 'brightness(0.85)', objectFit: 'cover' }}
             playsInline
           />
           <canvas
