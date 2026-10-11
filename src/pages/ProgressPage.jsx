@@ -23,6 +23,7 @@ function ProgressPage() {
   const handSessions = sessions.filter((s) => s.mode === 'hand');
   const [shareCopied, setShareCopied] = useState(false);
   const [range, setRange] = useState('all');
+  const [showShareMenu, setShowShareMenu] = useState(false);
 
   function filterByRange(sessions) {
     return sessions.filter((s) => {
@@ -37,24 +38,10 @@ function ProgressPage() {
   }
 
   async function shareProgress() {
-    const now = new Date();
-    const weekSessions = handSessions.filter((s) => {
-      const d = new Date(s.date);
-      return now - d < 7 * 24 * 60 * 60 * 1000;
-    });
-    const lines = weekSessions.map((s) => {
-      const date = format_date(s.date);
-      return `${date} | R:${s.rightReps} L:${s.leftReps}`;
-    });
-    const text = 'TheraTrac Progress (This Week)\n' + lines.join('\n');
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'TheraTrac Progress', text });
-        return;
-      } catch {
-        // user cancelled, fall through to clipboard
-      }
-    }
+    setShowShareMenu(true);
+  }
+
+  async function copyToClipboard(text) {
     try {
       await navigator.clipboard.writeText(text);
       setShareCopied(true);
@@ -62,6 +49,46 @@ function ProgressPage() {
     } catch {
       console.error('Failed to copy progress');
     }
+  }
+
+  function toCSV(sessions) {
+    const header = 'Date,Right Reps,Left Reps';
+    const rows = sessions.map((s) => {
+      const d = new Date(s.date);
+      const dateStr = d.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      return `${dateStr},${s.rightReps},${s.leftReps}`;
+    });
+    return [header, ...rows].join('\n');
+  }
+
+  function getShareLabel(r) {
+    if (r === 'today') return 'Today';
+    if (r === 'week') return 'This Week';
+    if (r === 'month') return 'This Month';
+    return 'All';
+  }
+
+  async function handleShare(rangeOption) {
+    const filtered = filterByRange(handSessions);
+    const csv = toCSV(filtered);
+    const title = `TheraTrac Progress - ${getShareLabel(rangeOption)}`;
+
+    if (navigator.share) {
+      try {
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const file = new File([blob], 'theratrac-progress.csv', { type: 'text/csv' });
+        await navigator.share({ title, text: csv, files: [file] });
+      } catch {
+        // user cancelled or share failed, fall through to clipboard
+      }
+    }
+    await copyToClipboard(csv);
+    setShowShareMenu(false);
   }
 
   function format_date(iso) {
@@ -93,10 +120,24 @@ function ProgressPage() {
         <h1 className="text-3xl font-bold text-teal-700">Progress History</h1>
         <button
           onClick={shareProgress}
-          className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-medium"
+          className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm font-medium relative"
         >
           {shareCopied ? 'Copied!' : 'Share'}
         </button>
+        {showShareMenu && (
+          <div className="absolute top-16 right-4 bg-white border border-slate-200 rounded-lg shadow-lg z-50 p-2 min-w-[160px]">
+            <p className="px-3 py-1 text-xs text-slate-400 font-medium">Share range:</p>
+            {['today', 'week', 'month', 'all'].map((r) => (
+              <button
+                key={r}
+                onClick={() => handleShare(r)}
+                className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 rounded"
+              >
+                {getShareLabel(r)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Date range filter */}
