@@ -24,7 +24,7 @@ function WelcomePage() {
         Get Started
       </Link>
 
-      <p className="absolute bottom-6 text-slate-400 text-sm">
+      <p className="mt-auto text-slate-400 text-sm pt-8">
         Made by TheraTrac Team
       </p>
     </div>

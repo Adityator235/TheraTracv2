@@ -9,12 +9,11 @@ import WelcomePage from './pages/WelcomePage';
 import TherapyPage from './pages/TherapyPage';
 import ProgressPage from './pages/ProgressPage';
 
-// Bottom nav — shows on /therapy and /progress, not on welcome
-function BottomNav() {
+function TopNav() {
   const location = useLocation();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex min-h-[48px]">
+    <nav className="fixed top-0 left-0 right-0 bg-white border-b border-slate-200 flex z-50">
       <Link
         to="/therapy"
         className={`flex-1 text-center py-3 text-sm font-medium transition-colors ${
@@ -43,13 +42,21 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<WelcomePage />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <WelcomePage />
+              <TopNav />
+            </>
+          }
+        />
         <Route
           path="/therapy"
           element={
             <>
               <TherapyPage />
-              <BottomNav />
+              <TopNav />
             </>
           }
         />
@@ -58,7 +65,7 @@ function App() {
           element={
             <>
               <ProgressPage />
-              <BottomNav />
+              <TopNav />
             </>
           }
         />

@@ -398,9 +398,9 @@ function TherapyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black flex flex-col">
+    <div className="h-screen bg-black flex flex-col overflow-hidden">
       {/* Top bar */}
-      <div className="bg-slate-800 text-white flex-shrink-0 pb-10">
+      <div className="bg-slate-800 text-white flex-shrink-0 pt-12">
         <div className="flex items-center justify-between px-4 py-3">
           <h1 className="text-2xl font-bold">Therapy Session</h1>
         </div>
@@ -431,8 +431,8 @@ function TherapyPage() {
         </div>
       </div>
 
-      {/* Camera area - fills available space */}
-      <div className="flex-1 flex items-center justify-center overflow-y-auto">
+      {/* Camera area - fills remaining space */}
+      <div className="flex-1 flex items-center justify-center overflow-y-auto min-h-0">
         <div
           className="relative"
           style={{ width: '100%', maxWidth: 640, aspectRatio: '4/3' }}

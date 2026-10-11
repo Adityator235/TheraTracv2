@@ -83,7 +83,7 @@ function ProgressPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 pb-24 max-w-4xl mx-auto">
+    <div className="min-h-screen bg-slate-50 px-4 py-6 pt-16 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold text-teal-700">Progress History</h1>
         <button
