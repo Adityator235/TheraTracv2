@@ -11,9 +11,16 @@ import ProgressPage from './pages/ProgressPage';
 
 function TopNav() {
   const location = useLocation();
+  const showLogo = location.pathname !== '/';
 
   return (
-    <nav className="fixed top-0 left-0 right-0 bg-white border-b border-slate-200 flex z-50">
+    <nav className="fixed top-0 left-0 right-0 bg-white border-b border-slate-200 flex items-center z-50">
+      {showLogo && (
+        <Link to="/" className="ml-3">
+          <img src="/theratrac-logo.png" alt="TheraTrac" className="h-8 w-auto" />
+        </Link>
+      )}
+      <div className="flex-1"></div>
       <Link
         to="/therapy"
         className={`flex-1 text-center py-3 text-sm font-medium transition-colors ${
