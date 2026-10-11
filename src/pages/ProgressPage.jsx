@@ -37,11 +37,16 @@ function ProgressPage() {
   }
 
   async function shareProgress() {
-    const lines = handSessions.map((s) => {
+    const now = new Date();
+    const weekSessions = handSessions.filter((s) => {
+      const d = new Date(s.date);
+      return now - d < 7 * 24 * 60 * 60 * 1000;
+    });
+    const lines = weekSessions.map((s) => {
       const date = format_date(s.date);
       return `${date} | R:${s.rightReps} L:${s.leftReps}`;
     });
-    const text = 'TheraTrac Progress\n' + lines.join('\n');
+    const text = 'TheraTrac Progress (This Week)\n' + lines.join('\n');
     if (navigator.share) {
       try {
         await navigator.share({ title: 'TheraTrac Progress', text });
