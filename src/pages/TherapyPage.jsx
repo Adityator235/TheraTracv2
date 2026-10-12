@@ -195,7 +195,34 @@ function TherapyPage() {
     }
   }
 
-  function drawHandSkeleton(ctx, landmarks, w, h) {
+  function drawHandSkeleton(ctx, landmarks, videoW, videoH) {
+    const video = videoRef.current;
+    let scaleX = 1,
+      scaleY = 1,
+      offsetX = 0,
+      offsetY = 0;
+    if (video) {
+      const containerW = video.parentElement.clientWidth;
+      const containerH = video.parentElement.clientHeight;
+      const videoAspect = videoW / videoH;
+      const containerAspect = containerW / containerH;
+      let vW, vH, vL, vT;
+      if (containerAspect > videoAspect) {
+        vH = containerH;
+        vW = vH * videoAspect;
+        vL = (containerW - vW) / 2;
+        vT = 0;
+      } else {
+        vW = containerW;
+        vH = vW / videoAspect;
+        vL = 0;
+        vT = (containerH - vH) / 2;
+      }
+      scaleX = vW / videoW;
+      scaleY = vH / videoH;
+      offsetX = vL;
+      offsetY = vT;
+    }
     ctx.strokeStyle = '#22c55e';
     ctx.lineWidth = 3;
     ctx.lineCap = 'round';
@@ -203,16 +230,16 @@ function TherapyPage() {
       const p1 = landmarks[a],
         p2 = landmarks[b];
       ctx.beginPath();
-      ctx.moveTo(p1.x * w, p1.y * h);
-      ctx.lineTo(p2.x * w, p2.y * h);
+      ctx.moveTo(p1.x * videoW * scaleX + offsetX, p1.y * videoH * scaleY + offsetY);
+      ctx.lineTo(p2.x * videoW * scaleX + offsetX, p2.y * videoH * scaleY + offsetY);
       ctx.stroke();
     }
     ctx.fillStyle = '#22c55e';
     ctx.strokeStyle = '#000';
     ctx.lineWidth = 2;
     for (const lm of landmarks) {
-      const x = lm.x * w,
-        y = lm.y * h;
+      const x = lm.x * videoW * scaleX + offsetX,
+        y = lm.y * videoH * scaleY + offsetY;
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, 2 * Math.PI);
       ctx.fill();
