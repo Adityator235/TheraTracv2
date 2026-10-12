@@ -136,7 +136,7 @@ function TherapyPage() {
     setCalibMessage('Show your hand');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        video: { width: 640, height: 480, facingMode: 'user' },
         audio: false,
       });
       videoRef.current.srcObject = stream;
@@ -400,7 +400,7 @@ function TherapyPage() {
   return (
     <div className="h-screen bg-black flex flex-col overflow-hidden">
       {/* Top bar */}
-      <div className="bg-slate-800 text-white flex-shrink-0 pt-12 md:pt-4">
+      <div className="bg-slate-800 text-white flex-shrink-0 pt-12">
         <div className="flex items-center justify-between px-4 py-3">
           <h1 className="text-2xl font-bold">Therapy Session</h1>
         </div>
@@ -434,7 +434,7 @@ function TherapyPage() {
       {/* Camera area - fills remaining space */}
       <div className="flex-1 flex flex-col min-h-0">
         <div
-          className="relative w-full flex-1 min-h-0 md:max-w-2xl lg:max-w-3xl mx-auto"
+          className="relative w-full flex-1 min-h-0 max-w-[640px] mx-auto"
         >
           {modelLoading && !running && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 z-10">
@@ -450,7 +450,7 @@ function TherapyPage() {
           <video
             ref={videoRef}
             className={`absolute inset-0 w-full h-full ${running ? '' : 'hidden'}`}
-            style={{ transform: 'scaleX(-1)', filter: 'brightness(0.85)', objectFit: 'contain' }}
+            style={{ transform: 'scaleX(-1)', filter: 'brightness(0.85)', objectFit: 'cover' }}
             playsInline
           />
           <canvas
@@ -462,7 +462,7 @@ function TherapyPage() {
           {/* Tracking indicator */}
           {running && (
             <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
-              <div className="bg-black/60 text-white text-sm md:text-lg font-semibold px-3 py-1 md:px-4 md:py-2">
+              <div className="bg-black/60 text-white text-lg font-semibold px-4 py-2">
                 Currently tracking: {currentHand === 'right' ? 'RIGHT' : 'LEFT'}{' '}
                 hand
               </div>
@@ -472,7 +472,7 @@ function TherapyPage() {
           {/* Calibration message */}
           {running && !calibratedRef.current && !farWarning && (
             <div className="absolute inset-0 flex items-center justify-center z-10">
-              <div className="bg-black/70 text-white text-lg md:text-2xl font-semibold px-4 py-3 md:px-6 md:py-4 text-center">
+              <div className="bg-black/70 text-white text-2xl font-semibold px-6 py-4 text-center">
                 <div>
                   {calibMessage || 'Move hand open and closed'}
                   <div className="text-lg mt-2 text-gray-300">
@@ -486,7 +486,7 @@ function TherapyPage() {
           {/* Distance warning */}
           {farWarning && (
             <div className="absolute inset-0 flex items-center justify-center z-20">
-              <div className="bg-red-500/80 text-white text-lg md:text-2xl font-bold px-4 py-3 md:px-6 md:py-4 text-center animate-pulse">
+              <div className="bg-red-500/80 text-white text-2xl font-bold px-6 py-4 text-center animate-pulse">
                 {farWarning}
               </div>
             </div>
@@ -495,7 +495,7 @@ function TherapyPage() {
           {/* Switch / completion message */}
           {switchMessage && (
             <div className="absolute inset-0 flex items-center justify-center z-10">
-              <div className="bg-black/70 text-white text-lg md:text-2xl font-bold px-4 py-3 md:px-6 md:py-4 text-center">
+              <div className="bg-black/70 text-white text-2xl font-bold px-6 py-4 text-center">
                 {switchMessage}
               </div>
             </div>
@@ -508,7 +508,7 @@ function TherapyPage() {
             !switchMessage &&
             !completionSaveConfirm && (
               <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
-                <div className="bg-teal-500/90 text-white text-lg md:text-2xl font-bold px-4 py-3 md:px-6 md:py-4 text-center mb-4">
+                <div className="bg-teal-500/90 text-white text-2xl font-bold px-6 py-4 text-center mb-4">
                   Great job! Both hands complete!
                 </div>
                 <button
@@ -536,14 +536,14 @@ function TherapyPage() {
               <p>
                 Right:{' '}
                 <span
-                  className={`font-bold ${currentHand === 'right' ? 'text-teal-400' : 'text-slate-400'} text-xl md:text-2xl`}
+                  className={`font-bold ${currentHand === 'right' ? 'text-teal-400' : 'text-slate-400'} text-2xl`}
                 >
                   {rightReps}
                 </span>
                 {' | '}
                 Left:{' '}
                 <span
-                  className={`font-bold ${currentHand === 'left' ? 'text-teal-400' : 'text-slate-400'} text-xl md:text-2xl`}
+                  className={`font-bold ${currentHand === 'left' ? 'text-teal-400' : 'text-slate-400'} text-2xl`}
                 >
                   {leftReps}
                 </span>
@@ -551,7 +551,7 @@ function TherapyPage() {
             </div>
             <button
               onClick={() => toggleSession()}
-              className={`rounded px-4 md:px-6 min-h-[48px] font-semibold text-base md:text-xl text-white ${
+              className={`rounded px-6 min-h-[48px] font-semibold text-xl text-white ${
                 running ? 'bg-red-500' : 'bg-blue-600'
               }`}
             >
