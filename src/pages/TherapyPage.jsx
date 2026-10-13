@@ -72,6 +72,13 @@ function TherapyPage() {
       on = !on;
       style.innerHTML = `::-webkit-scrollbar-thumb {
         background: ${on ? '#14b8a6' : '#0891b2'};
+      }
+      @keyframes bounce-arrow {
+        0%, 100% { transform: translateY(0); opacity: 0.7; }
+        50% { transform: translateY(8px); opacity: 1; }
+      }
+      .bounce-arrow {
+        animation: bounce-arrow 1.5s ease-in-out infinite;
       }`;
     }, 1000);
     return () => clearInterval(id);
@@ -419,14 +426,9 @@ function TherapyPage() {
               </p>
             </div>
           ) : (
-            <>
-              <p className="text-blue-300 text-center text-base">
-                Keep hand in frame and do 10 reps, then switch hands
-              </p>
-              <p className="text-blue-300 text-center text-base">
-                Start RIGHT hand. Show your hand to the camera
-              </p>
-            </>
+            <p className="text-blue-300 text-center text-base">
+              {modelLoading ? 'Preparing...' : 'Ready — click Start Session below'}
+            </p>
           )}
         </div>
       </div>
@@ -443,8 +445,15 @@ function TherapyPage() {
             </div>
           )}
           {!modelLoading && !running && (
-            <div className="absolute inset-0 flex items-center justify-center text-slate-400 text-xl z-10">
-              Click Start Session to begin
+            <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
+              <div className="bg-black/80 text-white text-center px-8 py-6 rounded-xl max-w-sm">
+                <p className="text-xl font-bold mb-2">Click "Start Session" below to begin</p>
+                <p className="text-gray-300 text-base">
+                  Show your hand to the camera<br />
+                  and do 10 open/close reps
+                </p>
+                <div className="bounce-arrow text-3xl mt-4">↓</div>
+              </div>
             </div>
           )}
           <video
@@ -552,7 +561,7 @@ function TherapyPage() {
             <button
               onClick={() => toggleSession()}
               className={`rounded px-6 min-h-[48px] font-semibold text-xl text-white ${
-                running ? 'bg-red-500' : 'bg-blue-600'
+                running ? 'bg-red-500' : 'bg-blue-600 ring-2 ring-teal-400 ring-offset-2 ring-offset-black animate-pulse'
               }`}
             >
               {running ? 'Stop Session' : 'Start Session'}
