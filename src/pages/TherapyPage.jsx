@@ -447,12 +447,12 @@ function TherapyPage() {
           {!modelLoading && !running && (
             <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
               <div className="bg-black/80 text-white text-center px-8 py-6 rounded-xl max-w-sm">
-                <p className="text-xl font-bold mb-2">Click "Start Session" below to begin</p>
-                <p className="text-gray-300 text-base">
-                  Show your hand to the camera<br />
-                  and do 10 open/close reps
-                </p>
-                <div className="bounce-arrow text-3xl mt-4">↓</div>
+                <p className="text-3xl font-bold mb-4">Click "Start Session" to begin</p>
+                <ol className="text-left text-gray-200 text-lg space-y-2">
+                  <li>1. Show your hand to the camera</li>
+                  <li>2. Open and close your hand 10 times</li>
+                  <li>3. Then we'll switch hands</li>
+                </ol>
               </div>
             </div>
           )}
@@ -558,14 +558,17 @@ function TherapyPage() {
                 </span>
               </p>
             </div>
-            <button
-              onClick={() => toggleSession()}
-              className={`rounded px-6 min-h-[48px] font-semibold text-xl text-white ${
-                running ? 'bg-red-500' : 'bg-blue-600 ring-2 ring-teal-400 ring-offset-2 ring-offset-black animate-pulse'
-              }`}
-            >
-              {running ? 'Stop Session' : 'Start Session'}
-            </button>
+            <div className="relative">
+              <div className="bounce-arrow text-3xl text-teal-400 text-center absolute top-[-36px] left-1/2 -translate-x-1/2 pointer-events-none">↓</div>
+              <button
+                onClick={() => toggleSession()}
+                className={`rounded px-6 min-h-[48px] font-semibold text-xl text-white ${
+                  running ? 'bg-red-500' : 'bg-blue-600 ring-2 ring-teal-400 ring-offset-2 ring-offset-black animate-pulse'
+                }`}
+              >
+                {running ? 'Stop Session' : 'Start Session'}
+              </button>
+            </div>
           </div>
           {modelError && (
             <>
