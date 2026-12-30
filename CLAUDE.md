@@ -45,13 +45,16 @@ backend/models/ — Pydantic schemas
 backend/routers/ — FastAPI route handlers
 
 ## Data Schema — Never Modify These Shapes
-TheraTracSession: id, anonymousToken, exerciseType, startTimestamp, endTimestamp, repetitionCount, precisionScore, symmetryScore, calibrationBaseline, fatigueTriggered, repTimestamps
-TheraTracCalibration: exerciseType, measuredAt, maximumRange, handedness
+TheraTracSession: id, anonymousToken, exerciseType, startTimestamp, endTimestamp, repetitionCount, precisionScore, symmetryScore, calibrationBaseline, fatigueTriggered, repTimestamps, pairId?, handedness?, faceMovement?
+TheraTracCalibration: exerciseType, measuredAt, maximumRange, handedness, faceMovement?
 TheraTracPreferences: highContrastMode, audioEnabled, audioVolume, spokenAnnouncementsEnabled, repAnnouncementInterval
+TheraTracHealthSettings: ageBand?, affectedSide?, handStiffnessOrPain?, recentHandOrFaceSurgery?, seizuresOrLightSensitivity?, tremor?
 SessionPayload (the ONLY thing sent to backend): anonymousToken, exerciseType, repetitionCount, precisionScore
 
+Note: pairId?, handedness?, faceMovement?, TheraTracHealthSettings, and the theratrac_health key come from Proposed Amendment 001 (.specify/memory/amendments/001-health-settings-and-schema.md) — PROPOSED, not yet ratified. faceMovement applies only when exerciseType is 'face_symmetry'; absent means 'smile'. affectedSide absent means unsure. Health settings never leave the device.
+
 ## localStorage Keys
-theratrac_token, theratrac_sessions, theratrac_calibration, theratrac_preferences
+theratrac_token, theratrac_sessions, theratrac_calibration, theratrac_preferences, theratrac_health (Amendment 001)
 
 ## Mathematical Constants — Use These Exactly
 MOUTH_CORNER_LEFT_INDEX = 287
