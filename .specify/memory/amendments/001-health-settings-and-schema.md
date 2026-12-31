@@ -1,6 +1,6 @@
 # TheraTrac Constitution: Proposed Amendment 001 — Optional Local Health Settings & Schema Extensions
 
-**Status:** PROPOSED, not ratified
+**Status:** RATIFIED 2026-12-31 (owner-merged via PR #1)
 **Version:** 1.0.0 → 2.0.0 (major — this amendment narrows the "zero user profile systems" prohibition)
 **Drafted:** 2026-12-30
 **Applies to:** `.specify/memory/constitution.md`
@@ -113,7 +113,7 @@ table and thresholds. Do not invent values.
 - [ ] Are patients under 18 in scope? If not, remove `under_18`. If so, define
       supervision and consent requirements. (LEFT OPEN per owner, 2026-12-30)
 - [ ] A physical or occupational therapist reviews the screening table and thresholds.
-- [ ] Owner approves by pull request (1 approval, no direct push to `main`).
+- [x] Owner approves by pull request (1 approval, no direct push to `main`) — merged via PR #1, 2026-12-31.
 
 ## On ratification
 

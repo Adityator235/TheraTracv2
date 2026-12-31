@@ -1,7 +1,10 @@
 <!--
-  Sync Impact Report — Constitution v1.0.0
+  Sync Impact Report — Constitution v2.0.0
   ==========================================
-  Version change: (none — initial ratification) → 1.0.0
+  Version change: 1.0.0 → 2.0.0 (Amendment 001 — optional local health settings and
+    schema extensions; narrows the zero-user-profile-systems prohibition; owner-merged
+    via PR #1, 2026-12-31)
+  Previous version change: (none — initial ratification) → 1.0.0
   Modified principles: N/A (first version)
   Added sections:
     - Core Principles (5 principles from Articles 1, 7, 8, 9)
@@ -24,7 +27,7 @@
 
 ### I. Privacy & Local-First Absolute
 
-TheraTrac is a local-first, privacy-absolute stroke rehabilitation assistant. Camera frames, pixel buffers, ImageData objects, and raw landmark coordinate arrays MUST NEVER be assigned to a variable that is passed to any fetch, axios, WebSocket, or network function. The application MUST contain zero registration forms, zero email input fields, zero password input fields, and zero user profile systems. The core thesis is non-negotiable: TheraTrac does not trust self-reported progress. It uses on-device computer vision to generate mathematical proof that a patient's body reached the required physical positions. Every architectural decision exists to serve that thesis.
+TheraTrac is a local-first, privacy-absolute stroke rehabilitation assistant. Camera frames, pixel buffers, ImageData objects, and raw landmark coordinate arrays MUST NEVER be assigned to a variable that is passed to any fetch, axios, WebSocket, or network function. TheraTrac has no accounts, identity, registration, login, email or password. It MAY store optional health settings on the patient's device, solely to adapt exercises and show safety warnings (see Optional Local Health Settings below). The core thesis is non-negotiable: TheraTrac does not trust self-reported progress. It uses on-device computer vision to generate mathematical proof that a patient's body reached the required physical positions. Every architectural decision exists to serve that thesis.
 
 ### II. Patient-First Accessibility
 
@@ -177,8 +180,13 @@ interface TheraTracSession {
   calibrationBaseline: number    // Personal maximum range at session start
   fatigueTriggered: boolean      // Whether fatigue overlay appeared this session
   repTimestamps: number[]        // Unix milliseconds for each valid rep
+  pairId?: string                // Links the right and left hand sessions (Amendment 001)
+  handedness?: 'left' | 'right'  // Which hand this session trained (Amendment 001)
+  faceMovement?: 'eyebrow_raise' | 'smile' | 'mouth_open' | 'lip_pucker'
 }
 ```
+
+**Session field notes (Amendment 001):** `faceMovement` applies only when `exerciseType` is `'face_symmetry'`; absent means `'smile'`. Blink is deferred (fast movement, risky with spasticity); cheek puff is deferred until measurement reliability is verified. Each hand is its own session; a partly finished pair is kept. Existing records stay valid — no field or `exerciseType` value changed.
 
 **Calibration Record:**
 
@@ -188,6 +196,7 @@ interface TheraTracCalibration {
   measuredAt: number             // Unix milliseconds
   maximumRange: number           // Raw landmark distance at personal maximum
   handedness: 'left' | 'right' | 'bilateral' | null
+  faceMovement?: 'eyebrow_raise' | 'smile' | 'mouth_open' | 'lip_pucker'
 }
 ```
 
@@ -226,6 +235,46 @@ interface SessionPayload {
 | `theratrac_sessions` | TheraTracSession[] |
 | `theratrac_calibration` | TheraTracCalibration[] |
 | `theratrac_preferences` | TheraTracPreferences |
+| `theratrac_health` | TheraTracHealthSettings (Amendment 001) |
+
+### Optional Local Health Settings (Amendment 001)
+
+Health settings MUST:
+
+1. Be optional and skippable, with every exercise still reachable.
+2. Stay on the device: never in `SessionPayload`, any network call, a log or an export.
+3. Use tap targets of at least `MINIMUM_TOUCH_TARGET_PX` (48) and keyboard controls. No free text, birthdate or slider.
+4. Be viewable, editable and deletable from within the app. The settings UI lives in `src/pages/Settings.tsx`.
+5. Change only warnings, intensity or presentation. They never diagnose or recommend treatment.
+
+```typescript
+type AgeBand = 'under_18' | '18_44' | '45_64' | '65_74' | '75_plus';
+
+interface TheraTracHealthSettings {
+  ageBand?: AgeBand;
+  affectedSide?: 'left' | 'right' | 'bilateral'; // absent means unsure
+  handStiffnessOrPain?: boolean;
+  recentHandOrFaceSurgery?: boolean;
+  seizuresOrLightSensitivity?: boolean;
+  tremor?: boolean;
+}
+```
+
+| Answer | What the app does |
+|---|---|
+| Age band | Sets default rest prompts (values TBD with a therapist) |
+| Affected side | Labels progress as affected or unaffected side |
+| Stiffness or pain | Warns the patient not to force movement |
+| Recent surgery | Asks the patient to get clinician clearance first |
+| Seizures or light sensitivity | Turns off celebrations and nonessential motion |
+| Tremor | Uses more movement smoothing and hold tolerance |
+
+Open scope item: whether patients under 18 are in scope remains undecided (see the amendment document).
+
+### Safety (Amendment 001)
+
+- Screening MUST tell the patient: new face drooping, arm weakness or speech difficulty is an emergency. Call emergency services immediately.
+- A repetition MUST exceed a minimum movement above tracking noise (`MINIMUM_REP_MOVEMENT_THRESHOLD`), in addition to the personal-maximum threshold.
 
 ### Mathematical & Algorithmic Constants
 
@@ -295,6 +344,15 @@ Clamped to [0, 100]
 | `ANIMATION_SPRING_STIFFNESS` | 300 | Framer Motion spring stiffness |
 | `ANIMATION_SPRING_DAMPING` | 30 | Framer Motion spring damping |
 | `TARGET_FRAME_RATE` | 60 | Target animation frame rate |
+
+**Pending (Amendment 001 — names only; values TBD with a therapist, do not invent):**
+
+| Constant | Value | Description |
+|---|---|---|
+| `MINIMUM_REP_MOVEMENT_THRESHOLD` | TBD | Minimum movement above tracking noise for a rep to count |
+| `REST_PROMPT_INTERVAL_MS` | TBD | Rest prompt cadence; per-age-band values TBD |
+| `TREMOR_SMOOTHING_FACTOR` | TBD | Movement smoothing when tremor is flagged |
+| `TREMOR_HOLD_TOLERANCE_MS` | TBD | Hold tolerance when tremor is flagged |
 
 ### Design Token System
 
@@ -370,4 +428,4 @@ All PRs and reviews MUST verify constitution compliance. The Constitution Check 
 
 All development proceeds through the eleven phases defined in the TheraTrac Build Roadmap. Each phase is executed using the Speckit cycle: Specify, Plan, Analyze, Clarify, Implement. No phase may begin implementation until all prior phases have passed their exit criteria. No feature may be implemented outside its designated phase without a constitution amendment.
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-07-13
+**Version**: 2.0.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-31 (Amendment 001)
