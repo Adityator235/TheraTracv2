@@ -98,3 +98,11 @@ export const ANIMATION_SPRING_DAMPING = 30;
 
 /** Target animation frame rate. */
 export const TARGET_FRAME_RATE = 60;
+
+// ─── Identity (2) ─────────────────────────────────────────────────────
+
+/** localStorage key for the anonymous token (constitution key registry). */
+export const TOKEN_STORAGE_KEY = 'theratrac_token';
+
+/** Strict canonical lowercase RFC-4122 UUID v4 pattern — exactly what crypto.randomUUID() produces (FR-008; clarification Q2). */
+export const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

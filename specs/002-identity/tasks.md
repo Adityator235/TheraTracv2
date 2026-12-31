@@ -40,7 +40,7 @@ sequential by file-conflict rule even though the stories are otherwise independe
 
 ## Phase 1: Setup
 
-- [ ] T001 Install exact-pinned dev dependencies (`vitest`, `jsdom`,
+- [X] T001 Install exact-pinned dev dependencies (`vitest`, `jsdom`,
   `@testing-library/react`) — install latest stable, then strip all `^`/`~` prefixes from
   `package.json` (same pattern as foundation T003); add `"test": "vitest run"` script to
   `package.json`; add a Vitest `test` section (jsdom environment) to `vite.config.ts`.
@@ -52,15 +52,15 @@ sequential by file-conflict rule even though the stories are otherwise independe
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 [P] Add two constants to `src/constitution/constants.ts` with JSDoc:
+- [X] T002 [P] Add two constants to `src/constitution/constants.ts` with JSDoc:
   `TOKEN_STORAGE_KEY = 'theratrac_token'` and `UUID_V4_PATTERN` — the strict canonical
   lowercase regex `/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/`
   (FR-008; clarification Q2). Group under a new "Identity" heading.
-- [ ] T003 [P] Create `src/utils/crypto.ts` exporting `generateAnonymousToken(): string` —
+- [X] T003 [P] Create `src/utils/crypto.ts` exporting `generateAnonymousToken(): string` —
   use `crypto.randomUUID()` when available; otherwise construct a canonical lowercase
   RFC-4122 v4 UUID from `crypto.getRandomValues()` (research decision 1). No device,
   browser, or patient data involved (FR-005). No network imports (FR-006).
-- [ ] T004 Create `src/utils/storage.ts` exporting `safeGet(key: string): string | null`
+- [X] T004 Create `src/utils/storage.ts` exporting `safeGet(key: string): string | null`
   and `safeSet(key: string, value: string): boolean` — every `localStorage` access wrapped
   in try-catch; on any throw return `null`/`false` (FR-004; research decision 3). Import
   `TOKEN_STORAGE_KEY` as the default key.
@@ -76,7 +76,7 @@ UUID v4 (E2E-001, SC-001).
 
 ### Tests for User Story 1 (write FIRST, ensure they FAIL)
 
-- [ ] T005 [US1] Create `src/hooks/useAnonymousToken.test.ts` with failing tests:
+- [X] T005 [US1] Create `src/hooks/useAnonymousToken.test.ts` with failing tests:
   E2E-001 (first load with empty storage creates a valid canonical UUID v4 and saves it),
   E2E-003 (corrupt, empty, uppercase, and non-v4 values are each replaced with a new
   valid token), and FR-007 assertions (the token value never appears in the rendered DOM
@@ -85,12 +85,12 @@ UUID v4 (E2E-001, SC-001).
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Implement `src/hooks/useAnonymousToken.ts` — the token lifecycle: read
+- [X] T006 [US1] Implement `src/hooks/useAnonymousToken.ts` — the token lifecycle: read
   `TOKEN_STORAGE_KEY` via `safeGet` → validate against `UUID_V4_PATTERN` → if missing or
   invalid, `generateAnonymousToken()` + `safeSet` → re-read after write and adopt the
   stored value if it differs and is valid (FR-001, FR-002, FR-003, FR-009). Depends on
   T002, T003, T004, T005.
-- [ ] T007 [US1] Wire the hook into `src/App.tsx` — call `useAnonymousToken()` on mount;
+- [X] T007 [US1] Wire the hook into `src/App.tsx` — call `useAnonymousToken()` on mount;
   the token is never rendered, never logged, never passed to any network call (FR-007).
   The wordmark page must look identical. Depends on T006.
 
@@ -104,7 +104,7 @@ UUID v4 (E2E-001, SC-001).
 
 ### Tests for User Story 2
 
-- [ ] T008 [US2] Add tests to `src/hooks/useAnonymousToken.test.ts`: E2E-002 — the token
+- [X] T008 [US2] Add tests to `src/hooks/useAnonymousToken.test.ts`: E2E-002 — the token
   is identical across 20 consecutive mounts (SC-002); assert the valid-token reuse path
   (FR-003) never regenerates. The reuse behavior is already implemented by T006; these
   tests must pass without new implementation unless a failure reveals a gap.
@@ -120,13 +120,13 @@ UUID v4 (E2E-001, SC-001).
 
 ### Tests for User Story 3
 
-- [ ] T009 [US3] Add tests to `src/hooks/useAnonymousToken.test.ts`: E2E-004 — with
+- [X] T009 [US3] Add tests to `src/hooks/useAnonymousToken.test.ts`: E2E-004 — with
   `localStorage` getters/setters throwing, the app renders the wordmark with zero visible
   errors and an in-memory token is used for the page session (SC-004).
 
 ### Implementation for User Story 3
 
-- [ ] T010 [US3] Implement the in-memory fallback semantics in
+- [X] T010 [US3] Implement the in-memory fallback semantics in
   `src/hooks/useAnonymousToken.ts`: when `safeGet`/`safeSet` report failure, hold one
   generated token in memory for the page session, show no user-facing error, and attempt
   silent re-persistence on the next load (FR-004). Depends on T009.
@@ -135,10 +135,10 @@ UUID v4 (E2E-001, SC-001).
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T011 Add tests to `src/hooks/useAnonymousToken.test.ts`: E2E-005 — spy on
+- [X] T011 Add tests to `src/hooks/useAnonymousToken.test.ts`: E2E-005 — spy on
   `fetch`, `XMLHttpRequest`, `WebSocket`, and `navigator.sendBeacon`; assert zero
   app-originated calls during load and zero calls carrying the token (SC-003, FR-006).
-- [ ] T012 Run full automated validation: `npm run test` (all E2E pass) and
+- [X] T012 Run full automated validation: `npm run test` (all E2E pass) and
   `npm run build` (zero TS errors); fix any failures. The `quickstart.md` manual browser
   steps (including visual confirmation that the wordmark page is unchanged) are
   owner-verified and not automated.
