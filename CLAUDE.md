@@ -51,7 +51,7 @@ TheraTracPreferences: highContrastMode, audioEnabled, audioVolume, spokenAnnounc
 TheraTracHealthSettings: ageBand?, affectedSide?, handStiffnessOrPain?, recentHandOrFaceSurgery?, seizuresOrLightSensitivity?, tremor?
 SessionPayload (the ONLY thing sent to backend): anonymousToken, exerciseType, repetitionCount, precisionScore
 
-Note: pairId?, handedness?, faceMovement?, TheraTracHealthSettings, and the theratrac_health key come from Proposed Amendment 001 (.specify/memory/amendments/001-health-settings-and-schema.md) — PROPOSED, not yet ratified. faceMovement applies only when exerciseType is 'face_symmetry'; absent means 'smile'. affectedSide absent means unsure. Health settings never leave the device.
+Note: pairId?, handedness?, faceMovement?, TheraTracHealthSettings, and the theratrac_health key come from Amendment 001 (.specify/memory/amendments/001-health-settings-and-schema.md) — RATIFIED 2026-12-31 (PR #1); constitution v2.0.0. faceMovement applies only when exerciseType is 'face_symmetry'; absent means 'smile'. affectedSide absent means unsure. Health settings never leave the device.
 
 ## localStorage Keys
 theratrac_token, theratrac_sessions, theratrac_calibration, theratrac_preferences, theratrac_health (Amendment 001)
