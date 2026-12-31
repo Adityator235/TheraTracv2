@@ -1,0 +1,12 @@
+{
+    "env": {
+        "GIT_AUTHOR_NAME": "Adityator235",
+        "GIT_AUTHOR_EMAIL": "adityator@outlook.com",
+        "GIT_COMMITTER_NAME": "Adityator235",
+        "GIT_COMMITTER_EMAIL": "adityator@outlook.com"
+    },
+    "permissions": {
+        "allow": [],
+        "deny": []
+    }
+}
