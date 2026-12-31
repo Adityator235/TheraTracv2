@@ -23,16 +23,16 @@ description: "Task list for Identity (anonymous token) implementation"
 ```
 T001 (test deps + config)
    ├─ T002 [P] (constants.ts additions)
-   ├─ T003 [P] (crypto.ts)
    │     └─ T004 (storage.ts — needs TOKEN_STORAGE_KEY)
-   └─ T005 [US1] (tests FIRST — E2E-001, E2E-003)
-         └─ T006 (hook implementation)
+   ├─ T003 [P] (crypto.ts)
+   └─ T005 [US1] (tests FIRST — E2E-001, E2E-003, FR-007 assertions)
+         └─ T006 (hook implementation — needs T002, T003, T004)
                └─ T007 (App.tsx wiring)
                      ├─ T008 [US2] (tests — E2E-002)
                      │     └─ T009 [US3] (tests — E2E-004)
                      │           └─ T010 (in-memory fallback)
                      │                 └─ T011 (tests — E2E-005)
-                     │                       └─ T012 (full validation)
+                     │                       └─ T012 (full automated validation)
 ```
 
 **Note**: T005/T008/T009/T011 all touch `src/hooks/useAnonymousToken.test.ts` — they are
@@ -44,7 +44,8 @@ sequential by file-conflict rule even though the stories are otherwise independe
   `@testing-library/react`) — install latest stable, then strip all `^`/`~` prefixes from
   `package.json` (same pattern as foundation T003); add `"test": "vitest run"` script to
   `package.json`; add a Vitest `test` section (jsdom environment) to `vite.config.ts`.
-  Verify: `npm run test` runs (zero tests is acceptable at this point) and
+  Verify: the test script is wired — `npm run test` reports "No test files found"
+  (expected until T005 creates the first test file) and
   `grep -cE '[\^~]' package.json` returns 0.
 
 ## Phase 2: Foundational
@@ -76,9 +77,11 @@ UUID v4 (E2E-001, SC-001).
 ### Tests for User Story 1 (write FIRST, ensure they FAIL)
 
 - [ ] T005 [US1] Create `src/hooks/useAnonymousToken.test.ts` with failing tests:
-  E2E-001 (first load with empty storage creates a valid canonical UUID v4 and saves it)
-  and E2E-003 (corrupt, empty, uppercase, and non-v4 values are each replaced with a new
-  valid token). Use Vitest + jsdom + @testing-library/react; mock `localStorage`.
+  E2E-001 (first load with empty storage creates a valid canonical UUID v4 and saves it),
+  E2E-003 (corrupt, empty, uppercase, and non-v4 values are each replaced with a new
+  valid token), and FR-007 assertions (the token value never appears in the rendered DOM
+  and no console output captured during load contains it). Use Vitest + jsdom +
+  @testing-library/react; mock `localStorage`.
 
 ### Implementation for User Story 1
 
@@ -135,9 +138,10 @@ UUID v4 (E2E-001, SC-001).
 - [ ] T011 Add tests to `src/hooks/useAnonymousToken.test.ts`: E2E-005 — spy on
   `fetch`, `XMLHttpRequest`, `WebSocket`, and `navigator.sendBeacon`; assert zero
   app-originated calls during load and zero calls carrying the token (SC-003, FR-006).
-- [ ] T012 Run full validation: `npm run test` (all E2E pass), `npm run build` (zero TS
-  errors), and the `quickstart.md` manual steps; fix any failures. Confirm the wordmark
-  page is visually unchanged.
+- [ ] T012 Run full automated validation: `npm run test` (all E2E pass) and
+  `npm run build` (zero TS errors); fix any failures. The `quickstart.md` manual browser
+  steps (including visual confirmation that the wordmark page is unchanged) are
+  owner-verified and not automated.
 
 ---
 
@@ -201,7 +205,7 @@ UUID v4 (E2E-001, SC-001).
 
 - E2E coverage: E2E-001→T005, E2E-002→T008, E2E-003→T005, E2E-004→T009, E2E-005→T011
 - FR coverage: FR-001/002/003/009→T006, FR-004→T004+T010, FR-005→T003, FR-006→T011,
-  FR-007→T007, FR-008→T002
+  FR-007→T005+T007, FR-008→T002
 - All new dependencies exact-pinned (constitution prohibition)
 - Tests co-located in `src/hooks/` — the constitution's permanent structure declares no
   `tests/` root (see plan.md Structure Decision)

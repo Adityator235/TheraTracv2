@@ -40,8 +40,9 @@ logged (FR-007); token never derived from device/browser/patient data (FR-005); 
 key + validation pattern centralized in `src/constitution/constants.ts` (FR-008); all
 package versions exact-pinned.
 
-**Scale/Scope**: One token per browser; 3 new source files, 2 modified files
-(`App.tsx`, `constants.ts`), 1 test file, 1 config touch (`vite.config.ts` test section).
+**Scale/Scope**: One token per browser; 3 new source files, 3 modified files
+(`App.tsx`, `constants.ts`, `package.json`), 1 test file, 1 config touch
+(`vite.config.ts` test section).
 
 ## Constitution Check
 
