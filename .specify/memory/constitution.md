@@ -1,10 +1,12 @@
 <!--
-  Sync Impact Report — Constitution v2.0.0
+  Sync Impact Report — Constitution v2.1.0
   ==========================================
-  Version change: 1.0.0 → 2.0.0 (Amendment 001 — optional local health settings and
-    schema extensions; narrows the zero-user-profile-systems prohibition; owner-merged
-    via PR #1, 2026-12-31)
-  Previous version change: (none — initial ratification) → 1.0.0
+  Version change: 2.0.0 → 2.1.0 (Amendment 002 — Phase 1.5 Health Settings roadmap
+    slot; PROPOSED, owner approval via PR ratifies)
+  Previous version change: 1.0.0 → 2.0.0 (Amendment 001 — optional local health settings
+    and schema extensions; narrows the zero-user-profile-systems prohibition;
+    owner-merged via PR #1, 2026-12-31)
+  Earliest version change: (none — initial ratification) → 1.0.0
   Modified principles: N/A (first version)
   Added sections:
     - Core Principles (5 principles from Articles 1, 7, 8, 9)
@@ -426,6 +428,6 @@ All PRs and reviews MUST verify constitution compliance. The Constitution Check 
 
 ### Phase Governance
 
-All development proceeds through the eleven phases defined in the TheraTrac Build Roadmap. Each phase is executed using the Speckit cycle: Specify, Plan, Analyze, Clarify, Implement. No phase may begin implementation until all prior phases have passed their exit criteria. No feature may be implemented outside its designated phase without a constitution amendment.
+All development proceeds through the twelve phases defined in the TheraTrac Build Roadmap. Amendment 002 inserted Phase 1.5 Health Settings between Phase 1 Identity and Phase 2 UI; the roadmap in README.md is authoritative. Each phase is executed using the Speckit cycle: Specify, Plan, Analyze, Clarify, Implement. No phase may begin implementation until all prior phases have passed their exit criteria. No feature may be implemented outside its designated phase without a constitution amendment.
 
-**Version**: 2.0.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-31 (Amendment 001)
+**Version**: 2.1.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-31 (Amendment 002)
