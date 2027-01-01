@@ -1,14 +1,16 @@
 <!--
-  Sync Impact Report — Constitution v2.2.0
+  Sync Impact Report — Constitution v2.3.0
   ==========================================
-  Version change: 2.1.0 → 2.2.0 (Amendment 003 — high-contrast toggle deferred to
-    Phase 2 UI; PROPOSED, owner approval via PR ratifies)
-  Previous version change: 2.0.0 → 2.1.0 (Amendment 002 — Phase 1.5 Health Settings
-    roadmap slot; owner-merged via PR #5, 2026-12-31)
-  Earlier version change: 1.0.0 → 2.0.0 (Amendment 001 — optional local health settings
-    and schema extensions; narrows the zero-user-profile-systems prohibition;
-    owner-merged via PR #1, 2026-12-31)
-  Earliest version change: (none — initial ratification) → 1.0.0
+  Version change: 2.2.0 → 2.3.0 (Amendment 004 — roadmap reorder: UI last,
+    functionality first; PROPOSED, owner approval via PR ratifies)
+  Amendment 003: 2.1.0 → 2.2.0 (high-contrast toggle deferred to Phase 2 UI;
+    owner-merged via PR #6, 2026-12-31)
+  Amendment 002: 2.0.0 → 2.1.0 (Phase 1.5 Health Settings roadmap slot;
+    owner-merged via PR #5, 2026-12-31)
+  Amendment 001: 1.0.0 → 2.0.0 (optional local health settings and schema
+    extensions; narrows the zero-user-profile-systems prohibition; owner-merged
+    via PR #1, 2026-12-31)
+  Initial ratification: (none) → 1.0.0 (2026-07-13)
   Modified principles: N/A (first version)
   Added sections:
     - Core Principles (5 principles from Articles 1, 7, 8, 9)
@@ -430,6 +432,6 @@ All PRs and reviews MUST verify constitution compliance. The Constitution Check 
 
 ### Phase Governance
 
-All development proceeds through the twelve phases defined in the TheraTrac Build Roadmap. Amendment 002 inserted Phase 1.5 Health Settings between Phase 1 Identity and Phase 2 UI; the roadmap in README.md is authoritative. Each phase is executed using the Speckit cycle: Specify, Plan, Analyze, Clarify, Implement. No phase may begin implementation until all prior phases have passed their exit criteria. No feature may be implemented outside its designated phase without a constitution amendment.
+All development proceeds through the twelve phases defined in the TheraTrac Build Roadmap. Amendment 002 inserted Phase 1.5 Health Settings; Amendment 004 reordered the roadmap so UI follows all functionality phases (owner direction: functionality first, UI last); the roadmap in README.md is authoritative. Each phase is executed using the Speckit cycle: Specify, Plan, Analyze, Clarify, Implement. No phase may begin implementation until all prior phases have passed their exit criteria. No feature may be implemented outside its designated phase without a constitution amendment.
 
-**Version**: 2.2.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-31 (Amendment 003)
+**Version**: 2.3.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2027-01-01 (Amendment 004)
