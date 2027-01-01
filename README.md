@@ -23,4 +23,4 @@ All architectural decisions are governed by .specify/memory/constitution.md. Rea
 - Open a pull request and get one approval before merging
 
 ## Development Phases
-Foundation → Phase 1 Identity → Phase 1.5 Health Settings → Phase 2 UI → Phase 3 Camera → Phase 4 Hand Tracking → Phase 5 Face Symmetry → Phase 6 Calibration → Phase 7 Session Intelligence → Phase 8 Bilateral → Phase 9 Dashboard → Phase 10 Backend → Phase 11 Polish
+Foundation → Phase 1 Identity → Phase 1.5 Health Settings → Phase 2 Camera → Phase 3 Hand Tracking → Phase 4 Face Symmetry → Phase 5 Calibration → Phase 6 Session Intelligence → Phase 7 Bilateral → Phase 8 Dashboard → Phase 9 Backend → Phase 10 UI → Phase 11 Polish
