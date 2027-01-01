@@ -24,7 +24,7 @@ A patient answers any number of the six questions, or none.
 ## Functional requirements
 
 ### Questions and storage
-- **FR-001:** Settings MUST offer `ageBand`, `affectedSide`, `handStiffnessOrPain`, `recentHandOrFaceSurgery`, `seizuresOrLightSensitivity` and `tremor`.
+- **FR-001:** Settings MUST offer `ageBand`, `affectedSide`, `handStiffnessOrPain`, `recentHandOrFaceSurgery`, `seizuresOrLightSensitivity` and `tremor`. The `ageBand` UI MUST NOT offer the `under_18` choice until scope, supervision and consent are decided; the ratified enum value remains in the type.
 - **FR-002:** Every question MUST be optional and clearable. Unanswered means the field is absent, not `false`.
 - **FR-003:** Controls MUST be labeled choice buttons. No free text, birthdate or slider.
 - **FR-004:** Answers MUST be stored under `theratrac_health` through the safe storage wrappers, with the key in `constants.ts`.
@@ -41,6 +41,7 @@ A patient answers any number of the six questions, or none.
 ### Accessibility
 - **FR-012:** Targets at least `MINIMUM_TOUCH_TARGET_PX`, body text at least 18px, AAA contrast.
 - **FR-013:** All actions MUST work by keyboard. Save, delete and warning changes MUST be announced in ARIA live regions.
+- **FR-014:** Until Phase 2 navigation exists, Settings MUST be reachable from the wordmark page via a temporary button using local state — no router.
 
 ## Behaviors handed to later phases
 This phase stores these answers and exposes them through one typed hook. It does not build the exercise behavior.
@@ -73,8 +74,11 @@ This phase stores these answers and exposes them through one typed hook. It does
 ## Out of scope
 Camera, tracking, sessions, backend, dashboard and export.
 
-## Needs clarification before planning
-1. **[NEEDS CLARIFICATION] Under 18:** `under_18` is kept because it is ratified. Do not release it until scope, supervision and consent are decided.
-2. **[NEEDS CLARIFICATION] Reaching Settings:** there is no navigation yet. Proposed: a temporary button on the wordmark page using local state, with no router.
-3. **[NEEDS CLARIFICATION] High-contrast toggle:** it must be reachable from every page, including this new one. Build a minimal toggle now, or amend the rule to start in Phase 2.
-4. **[NEEDS CLARIFICATION] Components:** use plain accessible controls now, or settle the 21st.dev question first.
+## Clarifications
+
+### Session 2026-12-31
+
+- Q: Under-18 scope — keep `under_18` visible, hide it, or remove it? → A: Keep the ratified enum value; the UI hides the choice until scope, supervision and consent are decided. No amendment. (FR-001)
+- Q: How do patients reach Settings with no navigation yet? → A: Temporary button on the wordmark page using local state; no router. (FR-014)
+- Q: High-contrast toggle — build minimal now or defer? → A: Defer to Phase 2 via Amendment 003 (separate governance PR); AAA contrast requirements remain unchanged for everything shipped meanwhile.
+- Q: Plain accessible controls now, or settle the 21st.dev/shadcn question (R10) first? → A: Plain Tailwind controls now — the constitution allows custom components for gap-filling; R10 remains a Phase 2 design decision.
