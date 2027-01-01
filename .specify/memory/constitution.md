@@ -1,9 +1,11 @@
 <!--
-  Sync Impact Report — Constitution v2.1.0
+  Sync Impact Report — Constitution v2.2.0
   ==========================================
-  Version change: 2.0.0 → 2.1.0 (Amendment 002 — Phase 1.5 Health Settings roadmap
-    slot; PROPOSED, owner approval via PR ratifies)
-  Previous version change: 1.0.0 → 2.0.0 (Amendment 001 — optional local health settings
+  Version change: 2.1.0 → 2.2.0 (Amendment 003 — high-contrast toggle deferred to
+    Phase 2 UI; PROPOSED, owner approval via PR ratifies)
+  Previous version change: 2.0.0 → 2.1.0 (Amendment 002 — Phase 1.5 Health Settings
+    roadmap slot; owner-merged via PR #5, 2026-12-31)
+  Earlier version change: 1.0.0 → 2.0.0 (Amendment 001 — optional local health settings
     and schema extensions; narrows the zero-user-profile-systems prohibition;
     owner-merged via PR #1, 2026-12-31)
   Earliest version change: (none — initial ratification) → 1.0.0
@@ -33,7 +35,7 @@ TheraTrac is a local-first, privacy-absolute stroke rehabilitation assistant. Ca
 
 ### II. Patient-First Accessibility
 
-Users are stroke recovery patients who may experience hemiparesis, visual field deficits, cognitive fatigue, tremor, and reduced fine motor control. Every interface decision, every animation choice, and every interaction pattern MUST be evaluated against the question: does this work for someone with these conditions? All interactive elements MUST meet 48×48 pixel minimum touch target. All body text MUST meet 18px minimum font size. All text MUST meet WCAG 2.1 AAA contrast ratios (7.0:1 normal, 4.5:1 large). All interactive elements MUST be keyboard navigable with visible focus indicators. All dynamic content (rep counters, symmetry scores, state changes) MUST be announced via ARIA live regions. All images and icons MUST have descriptive ARIA labels. All animations MUST respect the prefers-reduced-motion media query and disable non-essential motion when set. High contrast mode toggle MUST be accessible from every page without navigation.
+Users are stroke recovery patients who may experience hemiparesis, visual field deficits, cognitive fatigue, tremor, and reduced fine motor control. Every interface decision, every animation choice, and every interaction pattern MUST be evaluated against the question: does this work for someone with these conditions? All interactive elements MUST meet 48×48 pixel minimum touch target. All body text MUST meet 18px minimum font size. All text MUST meet WCAG 2.1 AAA contrast ratios (7.0:1 normal, 4.5:1 large). All interactive elements MUST be keyboard navigable with visible focus indicators. All dynamic content (rep counters, symmetry scores, state changes) MUST be announced via ARIA live regions. All images and icons MUST have descriptive ARIA labels. All animations MUST respect the prefers-reduced-motion media query and disable non-essential motion when set. High contrast mode toggle MUST be accessible from every page without navigation (Amendment 003: the toggle is implemented in Phase 2 UI; until the toggle ships, every shipped UI MUST continue to meet the AAA contrast ratios above — the deferral reschedules the toggle, it does not weaken the contrast requirement).
 
 ### III. Clinical Correctness Priority Hierarchy
 
@@ -430,4 +432,4 @@ All PRs and reviews MUST verify constitution compliance. The Constitution Check 
 
 All development proceeds through the twelve phases defined in the TheraTrac Build Roadmap. Amendment 002 inserted Phase 1.5 Health Settings between Phase 1 Identity and Phase 2 UI; the roadmap in README.md is authoritative. Each phase is executed using the Speckit cycle: Specify, Plan, Analyze, Clarify, Implement. No phase may begin implementation until all prior phases have passed their exit criteria. No feature may be implemented outside its designated phase without a constitution amendment.
 
-**Version**: 2.1.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-31 (Amendment 002)
+**Version**: 2.2.0 | **Ratified**: 2026-07-13 | **Last Amended**: 2026-12-31 (Amendment 003)
