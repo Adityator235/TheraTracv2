@@ -44,3 +44,19 @@ export interface SessionPayload {
   repetitionCount: number;
   precisionScore: number;
 }
+
+/** Age band for health settings (Amendment 001). */
+export type AgeBand = 'under_18' | '18_44' | '45_64' | '65_74' | '75_plus';
+
+/**
+ * Optional on-device health settings (Amendment 001).
+ * Never leaves the device: never in SessionPayload, any network call, a log, or an export.
+ */
+export interface TheraTracHealthSettings {
+  ageBand?: AgeBand;
+  affectedSide?: 'left' | 'right' | 'bilateral'; // absent means unsure
+  handStiffnessOrPain?: boolean;
+  recentHandOrFaceSurgery?: boolean;
+  seizuresOrLightSensitivity?: boolean;
+  tremor?: boolean;
+}
