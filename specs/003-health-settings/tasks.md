@@ -33,14 +33,14 @@ file-conflict rule even though the stories are otherwise independent.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T001 [P] Add `HEALTH_STORAGE_KEY = 'theratrac_health'` with JSDoc to
+- [X] T001 [P] Add `HEALTH_STORAGE_KEY = 'theratrac_health'` with JSDoc to
   `src/constitution/constants.ts` under a new "Health Settings" heading (FR-004; the key
   is already in the constitution's registry — Amendment 001).
-- [ ] T002 [P] Add to `src/types/index.ts` the ratified `AgeBand` type and
+- [X] T002 [P] Add to `src/types/index.ts` the ratified `AgeBand` type and
   `TheraTracHealthSettings` interface exactly as documented in Amendment 001 / the
   constitution (six optional fields; `affectedSide` absent means unsure). Extend-only —
   no existing field or `exerciseType` value changes.
-- [ ] T003 [P] Add `safeRemove(key: string): boolean` to `src/utils/storage.ts` —
+- [X] T003 [P] Add `safeRemove(key: string): boolean` to `src/utils/storage.ts` —
   `localStorage.removeItem` wrapped in try-catch, returning false on any throw
   (FR-007; mirrors the existing `safeGet`/`safeSet` pattern).
 
@@ -56,7 +56,7 @@ skipping stores nothing.
 
 ### Tests for User Story 1 (write FIRST, ensure they FAIL)
 
-- [ ] T004 [US1] Create `src/hooks/useHealthSettings.test.ts` with failing tests:
+- [X] T004 [US1] Create `src/hooks/useHealthSettings.test.ts` with failing tests:
   E2E-001 (partial answers persist across reload; only answered fields stored), E2E-002
   (skipping stores nothing), E2E-006 (blocked or corrupt storage does not crash — answers
   fall back to memory with a plain-language notice). Vitest + jsdom + RTL; mock
@@ -64,12 +64,12 @@ skipping stores nothing.
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] Implement `src/hooks/useHealthSettings.ts` per
+- [X] T005 [US1] Implement `src/hooks/useHealthSettings.ts` per
   `contracts/useHealthSettings.md`: load → per-field allowlist validation keeping valid
   fields and dropping invalid ones (FR-005) → `setAnswer`/`clearAnswer` persisting the
   whole sanitized object via `safeSet` (FR-002, FR-004) → `storageFailed` flag with
   in-memory answers when storage fails (FR-006). Depends on T001–T004.
-- [ ] T006 [US1] Implement `src/pages/Settings.tsx` — the six-question screen: labeled
+- [X] T006 [US1] Implement `src/pages/Settings.tsx` — the six-question screen: labeled
   choice buttons per question (FR-001, FR-003: no free text, birthdate, or slider), age
   band offering only `18_44`/`45_64`/`65_74`/`75_plus` (`under_18` hidden per
   clarification Q1), 48px targets + 18px body text + AAA contrast (FR-012), a
@@ -91,7 +91,7 @@ without saved answers (E2E-004).
 
 ### Tests for User Story 2
 
-- [ ] T007 [US2] Add failing tests to `src/hooks/useHealthSettings.test.ts`: E2E-004 —
+- [X] T007 [US2] Add failing tests to `src/hooks/useHealthSettings.test.ts`: E2E-004 —
   the emergency text ("New face drooping, arm weakness or trouble speaking is an
   emergency. Call emergency services now.") is always visible before the first question;
   "Yes" to stiffness/pain shows the do-not-force-movement warning; "Yes" to recent
@@ -100,7 +100,7 @@ without saved answers (E2E-004).
 
 ### Implementation for User Story 2
 
-- [ ] T008 [US2] Add to `src/pages/Settings.tsx`: always-visible emergency message
+- [X] T008 [US2] Add to `src/pages/Settings.tsx`: always-visible emergency message
   (FR-009), stiffness/pain warning (FR-010), surgery clearance prompt (FR-011), and ARIA
   live-region announcements for warning changes (FR-013). Depends on T006, T007.
 
@@ -116,14 +116,14 @@ each step (E2E-003).
 
 ### Tests for User Story 3
 
-- [ ] T009 [US3] Add failing tests to `src/hooks/useHealthSettings.test.ts`: E2E-003 —
+- [X] T009 [US3] Add failing tests to `src/hooks/useHealthSettings.test.ts`: E2E-003 —
   changing an existing answer overwrites it; clearing one answer removes only that field;
   "Delete all" requires in-page confirmation and then removes the `theratrac_health` key;
   storage matches after each step.
 
 ### Implementation for User Story 3
 
-- [ ] T010 [US3] Add to `src/pages/Settings.tsx`: per-question clear controls (FR-002)
+- [X] T010 [US3] Add to `src/pages/Settings.tsx`: per-question clear controls (FR-002)
   and a "Delete all" flow with in-page two-step confirmation invoking `safeRemove`
   (FR-007), with ARIA live-region announcements for clear and delete (FR-013). Depends
   on T008, T009.
@@ -132,13 +132,13 @@ each step (E2E-003).
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T011 Add tests to `src/hooks/useHealthSettings.test.ts`: E2E-005 — spy on
+- [X] T011 Add tests to `src/hooks/useHealthSettings.test.ts`: E2E-005 — spy on
   `fetch`, `XMLHttpRequest`, `WebSocket`, `navigator.sendBeacon`, and console methods
   while exercising the screen; assert zero calls carrying health data (FR-008, SC-002).
-- [ ] T012 Add tests to `src/hooks/useHealthSettings.test.ts`: E2E-007 — every task
+- [X] T012 Add tests to `src/hooks/useHealthSettings.test.ts`: E2E-007 — every task
   (answer, clear, delete all, navigation) is completable with the keyboard alone; save,
   delete, and warning changes are announced in ARIA live regions (SC-003, FR-013).
-- [ ] T013 Run full automated validation: `npm run test` (all E2E-001..007 pass) and
+- [X] T013 Run full automated validation: `npm run test` (all E2E-001..007 pass) and
   `npm run build` (zero TS errors); fix any failures. The `quickstart.md` manual browser
   steps are owner-verified and not automated.
 

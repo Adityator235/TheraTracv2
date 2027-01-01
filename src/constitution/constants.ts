@@ -106,3 +106,8 @@ export const TOKEN_STORAGE_KEY = 'theratrac_token';
 
 /** Strict canonical lowercase RFC-4122 UUID v4 pattern — exactly what crypto.randomUUID() produces (FR-008; clarification Q2). */
 export const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+// ─── Health Settings (1) ─────────────────────────────────────────────
+
+/** localStorage key for health settings (constitution key registry — Amendment 001). */
+export const HEALTH_STORAGE_KEY = 'theratrac_health';

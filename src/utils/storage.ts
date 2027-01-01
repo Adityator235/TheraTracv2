@@ -25,3 +25,13 @@ export function safeSet(key: string = TOKEN_STORAGE_KEY, value: string): boolean
     return false;
   }
 }
+
+/** Remove a storage key; returns false when storage throws. */
+export function safeRemove(key: string = TOKEN_STORAGE_KEY): boolean {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
