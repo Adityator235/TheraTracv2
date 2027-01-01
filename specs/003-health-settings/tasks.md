@@ -72,9 +72,11 @@ skipping stores nothing.
 - [ ] T006 [US1] Implement `src/pages/Settings.tsx` — the six-question screen: labeled
   choice buttons per question (FR-001, FR-003: no free text, birthdate, or slider), age
   band offering only `18_44`/`45_64`/`65_74`/`75_plus` (`under_18` hidden per
-  clarification Q1), 48px targets + 18px body text + AAA contrast (FR-012), and the
-  storage-failure notice from FR-006 when `storageFailed`. Wire a temporary Settings
-  button on the wordmark page in `src/App.tsx` using local state — no router (FR-014).
+  clarification Q1), 48px targets + 18px body text + AAA contrast (FR-012), a
+  storage-failure notice from FR-006 when `storageFailed`, save changes announced in
+  an ARIA live region (FR-013), and a way back to the wordmark. Wire a temporary
+  Settings button on the wordmark page in `src/App.tsx` using local state — no router
+  (FR-014).
   Depends on T005.
 
 **Checkpoint**: User Story 1 fully functional — MVP
@@ -115,8 +117,9 @@ each step (E2E-003).
 ### Tests for User Story 3
 
 - [ ] T009 [US3] Add failing tests to `src/hooks/useHealthSettings.test.ts`: E2E-003 —
-  clearing one answer removes only that field; "Delete all" requires in-page confirmation
-  and then removes the `theratrac_health` key; storage matches after each step.
+  changing an existing answer overwrites it; clearing one answer removes only that field;
+  "Delete all" requires in-page confirmation and then removes the `theratrac_health` key;
+  storage matches after each step.
 
 ### Implementation for User Story 3
 
@@ -199,7 +202,7 @@ each step (E2E-003).
   E2E-006→T004, E2E-007→T012
 - FR coverage: FR-001→T006, FR-002→T005+T006+T010, FR-003→T006, FR-004→T001+T005,
   FR-005→T005, FR-006→T005+T006, FR-007→T003+T010, FR-008→T011, FR-009→T008,
-  FR-010→T008, FR-011→T008, FR-012→T006, FR-013→T008+T010+T012, FR-014→T006
+  FR-010→T008, FR-011→T008, FR-012→T006, FR-013→T006+T008+T010+T012, FR-014→T006
 - SC coverage: SC-001→T004, SC-002→T011, SC-003→T012, SC-004→T004
 - `under_18` stays in the ratified `AgeBand` type; the UI hides it (clarification Q1)
 - High-contrast toggle is NOT in this phase (Amendment 003 deferral); AAA contrast still

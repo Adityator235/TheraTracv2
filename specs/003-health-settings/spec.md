@@ -29,7 +29,7 @@ A patient answers any number of the six questions, or none.
 - **FR-003:** Controls MUST be labeled choice buttons. No free text, birthdate or slider.
 - **FR-004:** Answers MUST be stored under `theratrac_health` through the safe storage wrappers, with the key in `constants.ts`.
 - **FR-005:** Invalid stored values MUST be ignored, keeping the valid ones.
-- **FR-006:** If saving fails, the app MUST keep answers in memory and say plainly that they last only until the page is closed.
+- **FR-006:** If saving fails, the app MUST keep answers in memory and show the notice: "We can't save your answers right now — they will last only until you close this page."
 - **FR-007:** "Delete all" MUST ask for in-page confirmation, then remove the key.
 - **FR-008:** Answers MUST never appear in a network call, `SessionPayload`, log or export.
 
@@ -60,7 +60,7 @@ This phase stores these answers and exposes them through one typed hook. It does
 - **SC-001:** All answers survive a reload when storage works.
 - **SC-002:** Zero network requests carry health data.
 - **SC-003:** Every task can be completed with a keyboard alone.
-- **SC-004:** Skipping takes no more than one action.
+- **SC-004:** Skipping takes no more than one action. "Skip" means simply not answering — no explicit skip control exists.
 
 ## E2E validation (carry into tasks.md)
 - **E2E-001:** partial answers persist
